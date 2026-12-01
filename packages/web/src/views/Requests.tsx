@@ -28,14 +28,15 @@ function View({ report }: { report: Report }) {
     const seen = new Set<string>();
     return observed.filter((id) => !seen.has(id) && Boolean(seen.add(id))).map((id) => {
       const spans = example.spans.filter((span) => span.building === id);
-      const names = [...new Set(spans.map((span) => span.function ?? span.name))].slice(0, 3).join(', ');
+      const names = id.startsWith('table:') ? plural(spans.length, 'query', 'queries') : [...new Set(spans.map((span) => span.function ?? span.name))].slice(0, 3).join(', ');
       return { id, text: names, place: ms(Math.max(...spans.map((span) => span.ms))), seen: spans.some((span) => span.origin === 'observed'), failed: spans.some((span) => span.exception !== null), confidence: '' };
     });
   }, [request, example, observed]);
   const alsoPossible = request && example ? request.inferred.filter((step) => !observed.includes(step.building)) : [];
   const focus = useMemo(() => new Set(steps.map((step) => step.id)), [steps]);
   const frame = useMemo(() => [...focus], [focus]);
-  const route = useMemo(() => steps.slice(0, at === 0 ? undefined : at).map((step) => step.id), [steps, at]);
+  // The line joins buildings. Tables hang off the step above them and would only tangle it.
+  const route = useMemo(() => steps.slice(0, at === 0 ? undefined : at).map((step) => step.id).filter((id) => !id.startsWith('table:')), [steps, at]);
   const moment = useMemo(() => {
     const all = momentAt(report, null);
     const failed = steps.filter((step) => step.failed).map((step) => step.id);
@@ -61,7 +62,7 @@ function View({ report }: { report: Report }) {
             <li key={step.id}>
               <button type="button" aria-pressed={at === i + 1} className="row-link grid w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-baseline gap-2 border-0 border-t border-line bg-transparent py-2 text-left aria-pressed:bg-raised" onClick={() => setAt(at === i + 1 ? 0 : i + 1)}>
                 <span className={`num grid h-6 w-6 place-items-center text-sm ${step.seen || !example ? 'bg-ink text-ground' : 'border border-ink2'}`}>{i + 1}</span>
-                <span className="min-w-0"><span className="flex items-center gap-1.5 font-semibold">{step.failed && <FireMark size={15} />}{step.id.startsWith('table:') ? `Table ${fileName(step.id)}` : fileName(step.id)}</span><span className="block text-sm text-ink2 [overflow-wrap:anywhere]">{step.text}</span></span>
+                <span className="min-w-0"><span className="flex items-center gap-1.5 font-semibold">{step.failed && <FireMark size={15} />}{step.id.startsWith('table:') ? `Table ${fileName(step.id)}` : step.id.split('/').slice(-2).join('/')}</span><span className="block text-sm text-ink2 [overflow-wrap:anywhere]">{step.text}</span></span>
                 <span className="num text-sm text-ink2">{step.place}</span>
               </button>
             </li>
@@ -71,7 +72,7 @@ function View({ report }: { report: Report }) {
         </ol>
         <div className="grid content-start gap-3 lg:sticky lg:top-28">
           <div className="h-[34rem] border border-line max-sm:h-[22rem]"><CityStage report={report} theme={theme} moment={moment} focus={focus} route={route} frame={frame} cracks={false} selected={at > 0 ? (steps[at - 1]?.id ?? null) : null} onPick={(id) => setAt(id === null ? 0 : steps.findIndex((step) => step.id === id) + 1)} label="The path of the request." /></div>
-          <p className="text-sm text-ink2">The line follows the numbers along the streets. <Link to={`/i/${report.id}/city`}>See the whole city</Link></p>
+          <p className="text-sm text-ink2">The line follows the buildings in order. Tables are the low blocks beside it. <Link to={`/i/${report.id}/city`}>See the whole city</Link></p>
         </div>
       </div>
     </div>
