@@ -1,0 +1,20 @@
+{
+  "service": "fernhill-shop",
+  "source": ["src"],
+  "tests": ["test"],
+  "replay": {
+    "app": "src/server/app.ts",
+    "export": "buildApp",
+    "migrations": "prisma/migrations",
+    "seed": "prisma/seed.sql",
+    "keep": {
+      "POST /api/carts": { "request": ["customerId"], "response": ["id"] },
+      "POST /api/carts/:id/items": { "request": ["sku", "quantity"], "response": [] },
+      "PUT /api/carts/:id/discount": { "request": ["code"], "response": [] },
+      "POST /api/checkout": { "request": ["cartId", "paymentMethod"], "response": ["orderId"] },
+      "POST /api/inventory/:sku/receive": { "request": ["quantity"], "response": [] },
+      "POST /api/products/:sku/reviews": { "request": ["rating"], "response": [] },
+      "POST /api/newsletter": { "request": ["source"], "response": [] }
+    }
+  }
+}

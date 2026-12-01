@@ -1,0 +1,6 @@
+:root { font-family: Georgia, serif; color: #22302a; background: #f6f4ee; }
+body { margin: 0; }
+.shell { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+.nav { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #cfd4c9; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 1rem; padding: 0; list-style: none; }
+.notice { padding: .75rem 1rem; border: 1px solid #b89b5e; }

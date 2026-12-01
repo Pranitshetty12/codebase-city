@@ -1,0 +1,138 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Customer {
+  id      Int     @id @default(autoincrement())
+  name    String
+  email   String  @unique
+  region  String
+  tier    String  @default("standard")
+  company String?
+  carts   Cart[]
+  orders  Order[]
+}
+
+model Category {
+  slug     String    @id
+  name     String
+  products Product[]
+}
+
+model Product {
+  sku          String      @id
+  name         String
+  priceCents   Int
+  taxClass     String      @default("standard")
+  weightGrams  Int         @default(500)
+  categorySlug String
+  category     Category    @relation(fields: [categorySlug], references: [slug])
+  stock        Stock?
+  reviews      Review[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+}
+
+model Stock {
+  sku          String          @id
+  onHand       Int
+  reorderPoint Int             @default(20)
+  product      Product         @relation(fields: [sku], references: [sku])
+  movements    StockMovement[]
+}
+
+model StockMovement {
+  id     Int    @id @default(autoincrement())
+  sku    String
+  change Int
+  reason String
+  stock  Stock  @relation(fields: [sku], references: [sku])
+}
+
+model Discount {
+  code          String  @id
+  kind          String
+  value         Int
+  minSpendCents Int     @default(0)
+  categorySlug  String?
+  active        Boolean @default(true)
+  uses          Int     @default(0)
+}
+
+model Cart {
+  id           String     @id
+  customerId   Int
+  discountCode String?
+  status       String     @default("open")
+  customer     Customer   @relation(fields: [customerId], references: [id])
+  items        CartItem[]
+}
+
+model CartItem {
+  cartId   String
+  sku      String
+  quantity Int
+  cart     Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product  Product @relation(fields: [sku], references: [sku])
+
+  @@id([cartId, sku])
+}
+
+model Order {
+  id            String      @id
+  customerId    Int
+  subtotalCents Int
+  discountCents Int
+  taxCents      Int
+  shippingCents Int
+  totalCents    Int
+  status        String      @default("paid")
+  customer      Customer    @relation(fields: [customerId], references: [id])
+  items         OrderItem[]
+  payment       Payment?
+  invoice       Invoice?
+}
+
+model OrderItem {
+  orderId    String
+  sku        String
+  quantity   Int
+  priceCents Int
+  order      Order   @relation(fields: [orderId], references: [id])
+  product    Product @relation(fields: [sku], references: [sku])
+
+  @@id([orderId, sku])
+}
+
+model Payment {
+  orderId     String @id
+  reference   String
+  amountCents Int
+  order       Order  @relation(fields: [orderId], references: [id])
+}
+
+model Invoice {
+  number  String @id
+  orderId String @unique
+  billTo  String
+  order   Order  @relation(fields: [orderId], references: [id])
+}
+
+model Review {
+  id     Int     @id @default(autoincrement())
+  sku    String
+  rating Int
+  body   String
+  product Product @relation(fields: [sku], references: [sku])
+}
+
+model Subscriber {
+  email  String @id
+  source String
+}
