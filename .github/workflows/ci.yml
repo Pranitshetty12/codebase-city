@@ -1,0 +1,54 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: shop, POSTGRES_PASSWORD: shop, POSTGRES_DB: shop }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U shop" --health-interval 2s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://shop:shop@127.0.0.1:5432/shop
+    defaults:
+      run: { working-directory: demo-shop }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: |
+          psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -f prisma/migrations/0001_init/migration.sql
+          psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -f prisma/seed.sql
+      - run: npm test
+      - run: npm run web:build
+      - name: The scripted history ends exactly at the shop
+        run: node fixtures/build.mjs
+        working-directory: .
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: node scripts/scan-secrets.mjs
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
