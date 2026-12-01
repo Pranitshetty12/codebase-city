@@ -30,12 +30,25 @@ for (const count of [500, 2000, 5000]) {
   });
   const box = await page.locator('.stage canvas').boundingBox();
   const record = async (name, action) => {
-    await page.evaluate(() => { window.city.gaps.length = 0; window.city.measuring = true; });
+    await page.evaluate(() => {
+      // A separate loop, so the scene cannot flatter itself.
+      window.gapList = [];
+      window.gapOn = true;
+      let last = performance.now();
+      const tick = (now) => {
+        window.gapList.push(now - last);
+        last = now;
+        if (window.gapOn) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    const before = await page.evaluate(() => window.city.drawn);
     await action();
-    const gaps = await page.evaluate(() => { window.city.measuring = false; return window.city.gaps.slice(2); });
+    const gaps = await page.evaluate(() => { window.gapOn = false; return window.gapList.slice(2); });
+    const drawn = (await page.evaluate(() => window.city.drawn)) - before;
     gaps.sort((a, b) => a - b);
     const at = (q) => Math.round((gaps[Math.min(gaps.length - 1, Math.floor(q * gaps.length))] ?? 0) * 10) / 10;
-    results.push({ buildings: count, action: name, frames: gaps.length, median: at(0.5), p95: at(0.95), worst: at(1), over50: gaps.filter((gap) => gap > 50).length });
+    results.push({ buildings: count, action: name, frames: gaps.length, drawn, median: at(0.5), p95: at(0.95), worst: at(1), over50: gaps.filter((gap) => gap > 50).length });
     console.log(results.at(-1));
   };
   const x = box.x + box.width / 2;

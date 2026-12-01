@@ -76,3 +76,66 @@ jobs:
       - name: Nothing is left running
         if: always()
         run: test -z "$(docker ps -aq --filter label=codecity.run)"
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @codecity/web check-colors
+      - run: pnpm --filter @codecity/web build
+      - run: pnpm --filter @codecity/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @codecity/web exec playwright test
+  fresh-clone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: One command starts everything
+        run: |
+          node start.mjs > start.log 2>&1 &
+          for i in $(seq 1 120); do curl -sf http://localhost:4500/api/reports > reports.json && break; sleep 2; done
+          cat start.log
+          node -e 'const {reports}=JSON.parse(require("fs").readFileSync("reports.json"));console.log(reports.length,"reports");process.exit(reports.length>=6?0:1)'
+          curl -sf http://localhost:4500/ | grep -q 'Codebase City'
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: Make a change to the shop in this checkout
+        run: |
+          git config user.name ci
+          git config user.email ci@example.test
+          echo "BASE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          sed -i 's/const FREE_ABOVE_CENTS = 7500;/const FREE_ABOVE_CENTS = 6000;/' demo-shop/src/domain/shipping.ts
+          git commit -qam 'feat: free delivery sooner'
+          echo "HEAD_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - id: city
+        uses: ./
+        with: { base: '${{ env.BASE }}', head: '${{ env.HEAD_SHA }}', project: demo-shop }
+      - name: It named the changed file
+        env:
+          REPORT: ${{ steps.city.outputs.report }}
+        run: node -e 'const r=JSON.parse(require("fs").readFileSync(process.env.REPORT));console.log(r.check.sentence);process.exit(r.check.touched[0].path==="src/domain/shipping.ts"?0:1)'
+  mutants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: docker pull -q node:24-slim && docker pull -q postgres:17-alpine
+      - name: Tests catch each broken rule
+        run: node scripts/mutants.mjs containers
+      - name: Remove what the cleanup mutant left
+        if: always()
+        run: docker rm -f $(docker ps -aq --filter label=codecity.run) 2>/dev/null || true

@@ -1,0 +1,128 @@
+[
+ {
+  "buildings": 500,
+  "action": "drag",
+  "frames": 298,
+  "drawn": 275,
+  "median": 8.3,
+  "p95": 8.5,
+  "worst": 16.8,
+  "over50": 0
+ },
+ {
+  "buildings": 500,
+  "action": "fly",
+  "frames": 436,
+  "drawn": 342,
+  "median": 8.3,
+  "p95": 8.5,
+  "worst": 16.9,
+  "over50": 0
+ },
+ {
+  "buildings": 500,
+  "action": "switch view",
+  "frames": 462,
+  "drawn": 342,
+  "median": 8.3,
+  "p95": 8.5,
+  "worst": 8.7,
+  "over50": 0
+ },
+ {
+  "buildings": 500,
+  "action": "play, 1400 moving requests",
+  "frames": 474,
+  "drawn": 477,
+  "median": 8.3,
+  "p95": 8.5,
+  "worst": 41.6,
+  "over50": 0,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "calls": 6
+ },
+ {
+  "buildings": 2000,
+  "action": "drag",
+  "frames": 216,
+  "drawn": 203,
+  "median": 8.3,
+  "p95": 8.5,
+  "worst": 25,
+  "over50": 0
+ },
+ {
+  "buildings": 2000,
+  "action": "fly",
+  "frames": 846,
+  "drawn": 326,
+  "median": 8.3,
+  "p95": 8.7,
+  "worst": 41.6,
+  "over50": 0
+ },
+ {
+  "buildings": 2000,
+  "action": "switch view",
+  "frames": 464,
+  "drawn": 345,
+  "median": 8.3,
+  "p95": 8.5,
+  "worst": 16.9,
+  "over50": 0
+ },
+ {
+  "buildings": 2000,
+  "action": "play, 1400 moving requests",
+  "frames": 475,
+  "drawn": 477,
+  "median": 8.3,
+  "p95": 8.5,
+  "worst": 16.8,
+  "over50": 0,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "calls": 6
+ },
+ {
+  "buildings": 5000,
+  "action": "drag",
+  "frames": 266,
+  "drawn": 256,
+  "median": 8.3,
+  "p95": 8.5,
+  "worst": 25,
+  "over50": 0
+ },
+ {
+  "buildings": 5000,
+  "action": "fly",
+  "frames": 400,
+  "drawn": 308,
+  "median": 8.3,
+  "p95": 16.7,
+  "worst": 58.3,
+  "over50": 1
+ },
+ {
+  "buildings": 5000,
+  "action": "switch view",
+  "frames": 421,
+  "drawn": 318,
+  "median": 8.3,
+  "p95": 8.6,
+  "worst": 108.2,
+  "over50": 6
+ },
+ {
+  "buildings": 5000,
+  "action": "play, 1400 moving requests",
+  "frames": 413,
+  "drawn": 415,
+  "median": 8.3,
+  "p95": 8.6,
+  "worst": 100,
+  "over50": 5,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F99) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "calls": 7
+ }
+]
