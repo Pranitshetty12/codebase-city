@@ -596,7 +596,7 @@ export class CityScene {
     const plots = ids?.map((id) => data.plots[data.index.get(id) ?? -1]).filter((plot): plot is Plot => plot !== undefined) ?? [];
     const flat = this.#state?.flat ?? false;
     const shown = plots.length > 0 ? plots : data.plots.filter((plot) => plot.height > 0);
-    const polar = flat ? 0.02 : 0.95;
+    const polar = flat ? 0.02 : plots.length > 0 ? 0.95 : 1.06;
     const corners: Vector3[] = [];
     const room = plots.length === 1 ? 2.2 : 0.75;
     for (const plot of shown) {
