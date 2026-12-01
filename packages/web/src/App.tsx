@@ -67,7 +67,7 @@ export function App() {
             Codebase City
           </Link>
           {list.length > 0 && (
-            <label className="flex min-w-0 items-center gap-2 text-sm max-sm:order-3 max-sm:w-full">
+            <label className="flex min-w-0 items-center gap-2 text-sm max-sm:order-3 max-sm:w-full" >
               <span className="text-ink2">Incident</span>
               <select className="field min-w-0 max-w-full flex-1 sm:w-[26rem]" value={id ?? ''} onChange={(event) => void navigate(`/i/${event.target.value}${section === '/finding' ? '' : section}`)}>
                 {list.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
@@ -76,7 +76,7 @@ export function App() {
             </label>
           )}
           <div className="ml-auto flex items-center gap-2">
-            <button type="button" className="btn" onClick={() => setPalette(true)}>Search <kbd className="font-mono text-xs text-ink2">Ctrl K</kbd></button>
+            <button type="button" className="btn" onClick={() => setPalette(true)}>Search <kbd className="font-mono text-xs text-ink2 max-sm:hidden">Ctrl K</kbd></button>
             <button type="button" className="btn" onClick={flip} aria-label={theme === 'dusk' ? 'Use the day theme' : 'Use the dusk theme'}>{theme === 'dusk' ? 'Day' : 'Dusk'}</button>
           </div>
         </div>

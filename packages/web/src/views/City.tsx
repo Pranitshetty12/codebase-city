@@ -88,7 +88,7 @@ function Explorer({ report }: { report: Report }) {
   const step = commit === null ? null : report.history[commit];
   const burning = [...moment.burning];
   return (
-    <div className="mx-auto grid max-w-[96rem] gap-3 px-[clamp(1rem,3vw,2.5rem)] pb-8 pt-4">
+    <div className="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[96rem] gap-3 px-[clamp(1rem,3vw,2.5rem)] pb-8 pt-4">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="grid gap-0.5">
           <h1 className="text-lg">{step ? `On ${day(step.date)}, after "${step.subject}", there were ${plural(sizes?.size ?? 0, 'file')}` : burning.length > 0 ? `${burning.map(fileName).join(' and ')} ${burning.length === 1 ? 'is' : 'are'} burning${time === null ? ' in this recording' : ` at ${clockSeconds(time)}`}` : time === null ? `No fire in this recording of ${plural(moment.total, 'request')}` : `No fire at ${clockSeconds(time)}`}</h1>
@@ -109,8 +109,8 @@ function Explorer({ report }: { report: Report }) {
           </div>
         </div>
       </header>
-      <div className={`relative grid gap-3 ${selected && view !== 'list' ? 'lg:grid-cols-[minmax(0,1fr)_26rem]' : ''}`}>
-        <div className="relative h-[calc(100dvh-21rem)] min-h-[22rem] border border-line max-sm:h-[58vh]">
+      <div className={`relative grid grid-cols-[minmax(0,1fr)] gap-3 ${selected && view !== 'list' ? 'lg:grid-cols-[minmax(0,1fr)_26rem]' : ''}`}>
+        <div className="relative min-w-0 h-[calc(100dvh-21rem)] min-h-[22rem] border border-line max-sm:h-[58vh]">
           {view === 'list' ? <ListView report={report} sizes={sizes} moment={moment} onPick={(id) => set({ building: id, view: null })} /> : (
             <>
               <CityStage ref={stage} report={report} theme={theme} moment={moment} focus={focus} flat={view === 'plan'} selected={selected} route={route} frame={frame} {...(sizes ? { sizes } : {})} playing={playing} time={time ?? report.from} speed={4} onTime={onTick} onPick={(id) => set({ building: id })} label={view === 'plan' ? 'A plan of the code from above.' : 'A model of the code.'} />
