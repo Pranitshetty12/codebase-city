@@ -88,6 +88,9 @@ for (const set of ['held-out', 'dev']) {
   if (set === 'held-out') {
     const cause = faulty.filter((item) => place(method['Codebase City'](item).commits, item.truth.commit) === 1).length;
     summary.push(`On ${all.length} held-out incidents, run once after the engine was frozen, the true commit was ranked first in ${share(cause, faulty.length)} of those with a fault, and confirmed by replay in ${share(right.length, faulty.length)}. There ${wrong.length === 1 ? 'was 1 false confirmation' : `were ${wrong.length} false confirmations`}.`);
+    const others = Object.entries(method).slice(1).map(([name, pick]) => [name, faulty.filter((item) => place(pick(item).commits, item.truth.commit) === 1).length]);
+    const ahead = others.filter(([, count]) => count >= cause);
+    if (ahead.length > 0) summary.push(`${ahead.map(([name, count]) => `The ${name.toLowerCase()} ranked the true commit first in ${count} of ${faulty.length}`).join('. ')}, ${ahead.some(([, count]) => count > cause) ? 'more than' : 'as many as'} Codebase City. The intervals overlap, and it confirms nothing.`);
   }
   const odd = all.filter((item) => item.truth.fault ? !right.includes(item) : item.row.findings.length > 0);
   if (odd.length > 0) tables.push({ title: `${names[set]}: every incident that did not go as hoped`, note: 'Faults that were not confirmed, and findings where there was no fault.', columns: ['Incident', 'Truth', 'Engine'], rows: odd.map((item) => [item.row.id, item.truth.fault ? `${item.truth.files.join(', ')} breaks ${Object.keys(item.truth.counts[item.truth.position].failed).join(', ')}` : 'no fault', item.row.findings.map((finding) => `${finding.label}: ${finding.cause}${finding.note ? ` (${finding.note})` : ''}`).join('; ') || 'no finding']) });

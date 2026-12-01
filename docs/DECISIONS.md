@@ -19,3 +19,11 @@ Each entry says what was chosen and why.
    is shared. CI runs on `main` and by hand on milestone branches to save free minutes.
 10. **Skills.** The brief says not to ask questions, so design choices are recorded here and in DESIGN.md
     in place of an interactive brainstorm.
+11. **Syntax trees without types.** Faster, works on any commit without installing packages, and every guess is
+    labeled with its confidence.
+12. **Block layout.** A treemap moves everything when one file changes. Blocks of nine lots never move survivors.
+13. **2D where it is faster.** Risk opens as a list, requests as ordered steps, findings as a sentence. The model
+    opens for the one question it answers best: how it is all laid out.
+14. **The plan is the same scene seen from above**, so that changing the view is a morph and not a second renderer.
+15. **The engine was frozen at `engine-freeze`.** Two held-out misses were left as they are.
+16. **Nothing was cut** from the list of optional items. The 5,000 building model has frames over 50 ms and says so.
