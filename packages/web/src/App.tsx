@@ -69,7 +69,7 @@ export function App() {
           {list.length > 0 && (
             <label className="flex min-w-0 items-center gap-2 text-sm max-sm:order-3 max-sm:w-full" >
               <span className="text-ink2">Incident</span>
-              <select className="field min-w-0 max-w-full flex-1 sm:w-[26rem]" value={id ?? ''} onChange={(event) => void navigate(`/i/${event.target.value}${section === '/finding' ? '' : section}`)}>
+              <select className="field min-w-0 max-w-full flex-1 sm:w-52 lg:w-[26rem]" value={id ?? ''} onChange={(event) => void navigate(`/i/${event.target.value}${section === '/finding' ? '' : section}`)}>
                 {list.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
                 {reports.state === 'ready' && reports.data.live && <option value="live">Live: spans received here</option>}
               </select>
@@ -83,9 +83,9 @@ export function App() {
         {id && (
           <nav aria-label="Sections" className="scroll-x mx-auto flex max-w-[96rem] gap-5 px-[clamp(1rem,3vw,2.5rem)]">
             {SECTIONS.map(([path, name]) => (
-              <NavLink key={path} to={`/i/${id}${path}`} end className={({ isActive }) => `whitespace-nowrap border-b-2 py-1.5 text-sm font-medium no-underline ${isActive || (path === '' && section === '/finding') ? 'border-ink text-ink' : 'border-transparent text-ink2 hover:text-ink'}`}>{name}</NavLink>
+              <NavLink key={path} to={`/i/${id}${path}`} end className={({ isActive }) => `shrink-0 whitespace-nowrap border-b-2 py-1.5 text-sm font-medium no-underline ${isActive || (path === '' && section === '/finding') ? 'border-ink text-ink' : 'border-transparent text-ink2 hover:text-ink'}`}>{name}</NavLink>
             ))}
-            <NavLink to="/evaluation" className={({ isActive }) => `whitespace-nowrap border-b-2 py-1.5 text-sm font-medium no-underline ${isActive ? 'border-ink text-ink' : 'border-transparent text-ink2 hover:text-ink'}`}>Evaluation</NavLink>
+            <NavLink to="/evaluation" className={({ isActive }) => `shrink-0 whitespace-nowrap border-b-2 py-1.5 text-sm font-medium no-underline ${isActive ? 'border-ink text-ink' : 'border-transparent text-ink2 hover:text-ink'}`}>Evaluation</NavLink>
           </nav>
         )}
       </header>

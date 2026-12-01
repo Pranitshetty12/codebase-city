@@ -372,8 +372,7 @@ export class CityScene {
       this.#target[i] = plot.height === 0 ? 0 : state.flat ? 0.05 : full ? plot.height : 0.05;
       color.copy(plot.unknown ? fog : full ? card : quiet);
       if (plot.table && full) color.lerp(new Color(t.plan), 0.28);
-      if (state.flat && burning) color.set(t.fire);
-      else if (state.flat && full && activity > 0 && !plot.unknown) color.lerp(new Color(t.window), activity * 0.75);
+      if (state.flat && full && activity > 0 && !plot.unknown) color.lerp(new Color(t.window), activity * 0.75);
       bodies.setColorAt(i, color);
       if (burning && !(previous?.burning.has(plot.id) ?? false)) this.#tween(0, 1, instant ? 0 : IGNITE, (value) => { this.#fire[i] = value; this.#placeFlames(); });
       else if (!burning && (previous?.burning.has(plot.id) ?? false)) this.#tween(1, 0, instant ? 0 : IGNITE, (value) => { this.#fire[i] = value; this.#placeFlames(); });
@@ -422,8 +421,15 @@ export class CityScene {
     data.plots.forEach((plot, i) => {
       const size = this.#fire[i]!;
       if (size <= 0.001 || n >= 60) return;
+      if (this.#state?.flat) {
+        // Seen from above, the flame lies on its side so that its outline can be read.
+        matrix.makeRotationX(-Math.PI / 2).scale(new Vector3(size * 0.9, size * 0.9, size * 0.9));
+        matrix.setPosition(plot.x, this.#height[i]! + 0.05, plot.z + 0.45);
+        flames.setMatrixAt(n++, matrix);
+        return;
+      }
       const spread = plot.width * 0.26;
-      for (const [dx, dz, k] of [[0, 0, 1.35], [-spread, spread, 0.8], [spread, -spread * 0.6, 0.7]] as const) {
+      for (const [dx, dz, k] of [[0, 0, 1.15], [-spread, spread, 0.7], [spread, -spread * 0.6, 0.6]] as const) {
         matrix.makeScale(k * size, k * size, k * size);
         matrix.setPosition(plot.x + dx, this.#height[i]!, plot.z + dz);
         flames.setMatrixAt(n++, matrix);
@@ -484,7 +490,7 @@ export class CityScene {
         if (length < 0.01 || seen.has(key)) continue;
         seen.add(key);
         const strip = new Mesh(new BoxGeometry(Math.abs(a.x - b.x) + 0.07, 0.03, Math.abs(a.z - b.z) + 0.07), material);
-        strip.position.set((a.x + b.x) / 2, 0.02, (a.z + b.z) / 2);
+        strip.position.set((a.x + b.x) / 2, 0.075, (a.z + b.z) / 2);
         group.add(strip);
       }
     }
@@ -590,21 +596,39 @@ export class CityScene {
     const plots = ids?.map((id) => data.plots[data.index.get(id) ?? -1]).filter((plot): plot is Plot => plot !== undefined) ?? [];
     const flat = this.#state?.flat ?? false;
     const shown = plots.length > 0 ? plots : data.plots.filter((plot) => plot.height > 0);
-    const angle = options.turn ?? (flat ? 0 : -0.62);
-    const polar = flat ? 0.02 : 0.95;
-    const toward = new Vector3(Math.sin(polar) * Math.sin(angle), Math.cos(polar), Math.sin(polar) * Math.cos(angle));
-    const right = new Vector3().crossVectors(new Vector3(0, 1, 0), toward).normalize();
-    const up = new Vector3().crossVectors(toward, right);
-    // The smallest distance at which every corner is inside the frame.
+    const polar = flat ? 0.02 : plots.length > 0 ? 0.95 : 1.06;
     const corners: Vector3[] = [];
     const room = plots.length === 1 ? 2.2 : 0.75;
     for (const plot of shown) {
       const top = flat ? 0.05 : plot.height + (plots.length > 0 ? 1.1 : 0.2);
       for (const dx of [-room, room]) for (const dz of [-room, room]) corners.push(new Vector3(plot.x + dx, 0, plot.z + dz), new Vector3(plot.x + dx, top, plot.z + dz));
     }
+    // Two ways to look, a quarter turn apart. The one that shows the buildings larger wins.
+    const fits = (options.turn === undefined ? (flat ? [0] : [-0.62, 0.95]) : [options.turn]).map((angle) => this.#fit(corners, angle, polar));
+    const best = fits.reduce((one, other) => (other.distance < one.distance * 0.97 ? other : one));
+    const { target, toward } = best;
+    const distance = best.distance * (options.margin ?? 1);
+    const position = target.clone().addScaledVector(toward, distance);
+    const from = this.#camera.position.clone();
+    const fromTarget = this.#controls.target.clone();
+    const first = from.lengthSq() < 0.01;
+    this.#flying = true;
+    this.#tween(0, 1, options.instant || first ? 0 : FLIGHT + 250, (value) => {
+      this.#camera.position.lerpVectors(from, position, value);
+      this.#controls.target.lerpVectors(fromTarget, target, value);
+      this.#controls.update();
+      if (value === 1) this.#flying = false;
+    });
+  }
+
+  /** The smallest distance at which every corner is inside the frame, from one direction. */
+  #fit(corners: readonly Vector3[], angle: number, polar: number): { target: Vector3; toward: Vector3; distance: number } {
+    const toward = new Vector3(Math.sin(polar) * Math.sin(angle), Math.cos(polar), Math.sin(polar) * Math.cos(angle));
+    const right = new Vector3().crossVectors(new Vector3(0, 1, 0), toward).normalize();
+    const up = new Vector3().crossVectors(toward, right);
     const tanY = Math.tan((this.#camera.fov * Math.PI) / 360) * 0.94;
     const tanX = tanY * this.#camera.aspect;
-    const target = new Vector3(data.center.x, 0, data.center.z);
+    const target = new Vector3(this.#data!.center.x, 0, this.#data!.center.z);
     let distance = 8;
     for (let pass = 0; pass < 4; pass++) {
       let left = Infinity;
@@ -628,18 +652,7 @@ export class CityScene {
         distance = Math.max(distance, Math.abs(p.dot(right)) / tanX + depth, Math.abs(p.dot(up)) / tanY + depth);
       }
     }
-    distance *= options.margin ?? 1;
-    const position = target.clone().addScaledVector(toward, distance);
-    const from = this.#camera.position.clone();
-    const fromTarget = this.#controls.target.clone();
-    const first = from.lengthSq() < 0.01;
-    this.#flying = true;
-    this.#tween(0, 1, options.instant || first ? 0 : FLIGHT + 250, (value) => {
-      this.#camera.position.lerpVectors(from, position, value);
-      this.#controls.target.lerpVectors(fromTarget, target, value);
-      this.#controls.update();
-      if (value === 1) this.#flying = false;
-    });
+    return { target, toward, distance };
   }
 
   pan(dx: number, dz: number): void {
@@ -772,7 +785,7 @@ export class CityScene {
     const push = (plot: Plot, kind: Label['kind'], note: string | null): void => {
       const i = data.index.get(plot.id)!;
       const burning = state.burning.has(plot.id);
-      const at = project(plot.x, this.#height[i]! + (burning ? 1.6 * this.#fire[i]! : 0.12), plot.z);
+      const at = project(plot.x, this.#height[i]! + (burning && !state.flat ? 1.4 * this.#fire[i]! : 0.12), state.flat ? plot.z - 0.45 : plot.z);
       const text = name(plot);
       const put = at && spot(at.x, at.y, note ? `${text}  ${note}` : text, burning, kind === 'step' || burning);
       if (!put) return;

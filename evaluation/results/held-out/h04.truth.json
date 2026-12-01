@@ -1,0 +1,1 @@
+{"id":"h04","seconds":40,"fault":true,"position":1,"commit":"3f112ea96def329d685763b03fcf6413e12633ca","files":["src/server/services/reports.ts"],"counts":[{"n":0,"requests":722,"failed":{}},{"n":1,"requests":722,"failed":{"GET /api/reports/sales":11}},{"n":2,"requests":722,"failed":{"GET /api/reports/sales":11}},{"n":3,"requests":722,"failed":{"GET /api/reports/sales":11}}]}

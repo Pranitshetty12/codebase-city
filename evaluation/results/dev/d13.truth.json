@@ -1,0 +1,1 @@
+{"id":"d13","fault":true,"position":1,"commit":"3ab364087e90f2f591b70621bf257aec50f3c43f","files":["src/providers/payments.ts"],"counts":[{"n":0,"requests":277,"failed":{}},{"n":1,"requests":245,"failed":{"POST /api/checkout":22}},{"n":2,"requests":245,"failed":{"POST /api/checkout":22}},{"n":3,"requests":245,"failed":{"POST /api/checkout":22}}]}

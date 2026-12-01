@@ -24,7 +24,7 @@
   --text-xl--line-height: 1.25;
   --text-2xl--line-height: 1.12;
   --text-xl: 1.75rem;
-  --text-2xl: 2.5rem;
+  --text-2xl: clamp(1.85rem, 1.35rem + 2.2vw, 2.5rem);
 }
 
 @layer base {

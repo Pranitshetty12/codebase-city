@@ -1,0 +1,1 @@
+{"id":"d12","fault":false,"position":null,"commit":null,"files":[],"counts":[{"n":0,"requests":221,"failed":{}},{"n":1,"requests":221,"failed":{}},{"n":2,"requests":221,"failed":{}},{"n":3,"requests":221,"failed":{"GET /api/reports/stock":2}},{"n":4,"requests":221,"failed":{"GET /api/reports/stock":2}},{"n":5,"requests":221,"failed":{"GET /api/reports/stock":2}}]}
