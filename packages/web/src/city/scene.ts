@@ -1,6 +1,6 @@
 import {
   AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, DynamicDrawUsage, EdgesGeometry, Float32BufferAttribute, Fog, Group, HemisphereLight, InstancedBufferAttribute,
-  InstancedMesh, Line, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer, PCFSoftShadowMap, OctahedronGeometry,
+  InstancedMesh, Line, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, ShadowMaterial, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer, PCFSoftShadowMap, OctahedronGeometry,
 } from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import type { Tokens } from '../lib/theme.ts';
@@ -197,8 +197,8 @@ export class CityScene {
     this.#scene.fog = new Fog(ground, 120, 520);
     for (const child of [...this.#scene.children]) if ('isLight' in child) this.#scene.remove(child);
     const dusk = t.ground.startsWith('#1');
-    this.#scene.add(new HemisphereLight(dusk ? 0xb4c8de : 0xffffff, dusk ? 0x4b5867 : 0xcdd6dc, dusk ? 2.0 : 1.9), new AmbientLight(0xffffff, dusk ? 0.35 : 0.5));
-    const sun = new DirectionalLight(dusk ? 0xffd2a6 : 0xffffff, dusk ? 2.7 : 1.5);
+    this.#scene.add(new HemisphereLight(dusk ? 0xb4c8de : 0xffffff, dusk ? 0x4b5867 : 0xcdd6dc, dusk ? 2.0 : 1.5), new AmbientLight(0xffffff, dusk ? 0.35 : 0.55));
+    const sun = new DirectionalLight(dusk ? 0xffd2a6 : 0xffffff, dusk ? 2.7 : 1.35);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0006;
@@ -248,7 +248,7 @@ export class CityScene {
     const matrix = new Matrix4();
     const dusk = t.ground.startsWith('#1');
 
-    const table = new Mesh(new PlaneGeometry(data.radius * 12, data.radius * 12).rotateX(-Math.PI / 2), new MeshLambertMaterial({ color: t.ground }));
+    const table = new Mesh(new PlaneGeometry(data.radius * 12, data.radius * 12).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: dusk ? 0.42 : 0.16 }));
     table.position.set(data.center.x, -0.09, data.center.z);
     table.receiveShadow = true;
     this.#world.add(table);
@@ -265,7 +265,7 @@ export class CityScene {
     this.#world.add(new LineSegments(sheet, new LineBasicMaterial({ color: new Color(t.ground).lerp(new Color(t.line), 0.34) })));
 
     const plateGeometry = new BoxGeometry(3.5, 0.08, 3.5);
-    const plates = new InstancedMesh(plateGeometry, new MeshLambertMaterial({ color: new Color(t.panel).lerp(new Color(t.card), dusk ? 0.1 : 0.45) }), data.blocks.length);
+    const plates = new InstancedMesh(plateGeometry, new MeshLambertMaterial({ color: dusk ? new Color(t.panel).lerp(new Color(t.card), 0.1) : new Color(t.ground).lerp(new Color(t.line), 0.6) }), data.blocks.length);
     data.blocks.forEach((block, i) => plates.setMatrixAt(i, matrix.makeTranslation(block.x, -0.045, block.z)));
     plates.receiveShadow = true;
     this.#world.add(plates);
@@ -287,7 +287,7 @@ export class CityScene {
     const more = new InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(DynamicDrawUsage);
     geometry.setAttribute('aInfo', info);
     geometry.setAttribute('aMore', more);
-    const material = new MeshLambertMaterial({ color: 0xffffff });
+    const material = new MeshLambertMaterial({ color: dusk ? 0xffffff : 0xe9ecee });
     facade(material, { window: new Color(t.window), fire: new Color(t.fire), ink: new Color(dusk ? '#12181f' : t.ink) });
     const bodies = new InstancedMesh(geometry, material, Math.max(1, count));
     bodies.instanceMatrix.setUsage(DynamicDrawUsage);
@@ -361,7 +361,7 @@ export class CityScene {
     const t = this.#tokens;
     const dusk = t.ground.startsWith('#1');
     const card = new Color(t.card);
-    const quiet = new Color(t.card).lerp(new Color(t.panel), dusk ? 0.72 : 0.62);
+    const quiet = new Color(t.card).lerp(new Color(dusk ? t.panel : t.line), dusk ? 0.72 : 0.5);
     const fog = new Color(t.fog);
     const color = new Color();
     data.plots.forEach((plot, i) => {
