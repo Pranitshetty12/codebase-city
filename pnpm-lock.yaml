@@ -216,6 +216,27 @@ importers:
         specifier: 5.12.8
         version: 5.12.8
 
+  packages/correlator:
+    dependencies:
+      '@codecity/analyzer':
+        specifier: workspace:*
+        version: link:../analyzer
+      '@codecity/collector':
+        specifier: workspace:*
+        version: link:../collector
+
+  packages/replayer:
+    dependencies:
+      '@codecity/analyzer':
+        specifier: workspace:*
+        version: link:../analyzer
+      '@codecity/collector':
+        specifier: workspace:*
+        version: link:../collector
+      '@codecity/correlator':
+        specifier: workspace:*
+        version: link:../correlator
+
 packages:
 
   '@fastify/ajv-compiler@4.0.8':

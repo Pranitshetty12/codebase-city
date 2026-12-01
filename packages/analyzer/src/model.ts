@@ -49,7 +49,7 @@ export async function loadCity(repo: string, revision: string, options: { prefix
     if (!isConfig && !isSource) continue;
     if (IGNORED.test(entry.path) || entry.path.endsWith('.d.ts')) continue;
     const problem = pathProblem(entry.path);
-    if (problem) skipped.push({ path: entry.path.replace(/[\u0000-\u001f\u007f‪-‮⁦-⁩]/g, '?').slice(0, 200), reason: problem });
+    if (problem) skipped.push({ path: entry.path.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '?').slice(0, 200), reason: problem });
     else if (entry.mode === '120000') skipped.push({ path: entry.path, reason: 'symbolic links are not followed' });
     else if (wanted.length >= MAX_FILES || total + entry.size > MAX_TOTAL) skipped.push({ path: entry.path, reason: 'the repository is larger than the limit' });
     else {

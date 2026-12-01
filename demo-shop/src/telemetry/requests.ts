@@ -35,10 +35,9 @@ export function traceRequests(app: FastifyInstance): void {
     if (typeof payload === 'string' && request.method !== 'GET') active.get(request)?.span.setAttribute('codecity.response.body', bodyText(payload));
     return payload;
   });
-  app.addHook('onError', async (request, reply, error) => {
-    const span = active.get(request)?.span;
-    if (!span || reply.statusCode < 500) return;
-    span.recordException(error);
+  app.addHook('onError', async (request, _reply, error) => {
+    const { status, statusCode } = error as { status?: number; statusCode?: number };
+    if ((status ?? statusCode ?? 500) >= 500) active.get(request)?.span.recordException(error);
   });
   app.addHook('onResponse', async (request, reply) => {
     const entry = active.get(request);
