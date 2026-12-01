@@ -8,6 +8,9 @@
     "migrations": "prisma/migrations",
     "seed": "prisma/seed.sql",
     "keep": {
+      "GET /api/search": { "query": ["q"] },
+      "GET /api/products": { "query": ["category", "page", "size"] },
+      "GET /api/reports/sales": { "query": ["category"] },
       "POST /api/carts": { "request": ["customerId"], "response": ["id"] },
       "POST /api/carts/:id/items": { "request": ["sku", "quantity"], "response": [] },
       "PUT /api/carts/:id/discount": { "request": ["code"], "response": [] },
