@@ -1,7 +1,7 @@
 import type { Plan } from './plan.ts';
 
 /** Text that is safe inside a JavaScript file, whatever the trace said. */
-const literal = (value: unknown): string => JSON.stringify(value).replace(/[<>]|[^ -~]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
+const literal = (value: unknown): string => JSON.stringify(value).replace(/[<>`$]|[^ -~]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
 const isName = (value: string): boolean => /^[A-Za-z_$][\w$]*$/.test(value);
 
