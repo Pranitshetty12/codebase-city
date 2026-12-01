@@ -17,3 +17,18 @@ The question at each screen: what is the finding, and can it be seen in five sec
 | 8 | The code panel showed the fixed version with a marked line | It shows the version that failed |
 | 9 | The waterfall listed each query twice with library names | Nested queries are folded and counted below |
 | 10 | On a phone the list was wider than the screen, and the header took three rows | Grid children may shrink; the search shortcut hides |
+
+## Loop 2: the ten weakest details
+
+| # | Weak detail | Fix |
+| --- | --- | --- |
+| 1 | The evaluation page was a wall of tables | Dots with 95% intervals come first, tables follow |
+| 2 | On a phone, navigation items ran into each other | They keep their width and the row scrolls |
+| 3 | Headlines of 40 px took five lines on a phone | The size follows the width, from 30 to 40 px |
+| 4 | The header took two rows at 768 | The incident picker is narrower there |
+| 5 | Table cells broke "20 of 20 (84% to 100%)" over three lines | Wide tables keep their width and scroll |
+| 6 | The small map covered a building and its label | It moved to the left and hides below 1024 |
+| 7 | Labels covered the roofs they named in the plan | They sit above the roof |
+| 8 | A difference was printed as -0.00 | Values that round to zero are written 0.00 |
+| 9 | The legend broke into a second row at 1440 | Shorter words |
+| 10 | "Could be 82 to 82" | It says that all parts were measured |
