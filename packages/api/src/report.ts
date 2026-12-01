@@ -47,6 +47,10 @@ export interface FindingReport extends Finding {
   replay: ReplayReport | null;
   /** Requests and failures of this finding on its routes, one pair for each traffic bucket. */
   series: [number, number][];
+  /** Files as they were in the version that failed, where they differ from the newest one. */
+  code: Record<string, string>;
+  /** The version the example request ran on. */
+  revision: string | null;
   /** The change itself, for the suspects that are shown. */
   patches: Record<string, { path: string; patch: string }[]>;
 }
@@ -205,7 +209,15 @@ export async function buildReport(input: ReportInput): Promise<Report> {
       cell[0]++;
       if (failing.has(trace.id)) cell[1]++;
     }
-    reports.push({ ...finding, replay: replays.get(finding.id) ?? null, series, patches });
+    const revision = analysis.traces.find((trace) => trace.id === finding.example.traceId)?.revision ?? null;
+    const then = revision && revision !== commit ? (await loadCity(repo, revision, { prefix })).files : null;
+    const involved = new Set([...finding.example.spans.map((span) => span.building), ...finding.cause.frames.map((frame) => frame.building)]);
+    const old: Record<string, string> = {};
+    for (const path of involved) {
+      const text = path ? then?.get(path) : undefined;
+      if (path && text !== undefined && text !== city.files.get(path) && text.length < 60_000) old[path] = text;
+    }
+    reports.push({ ...finding, replay: replays.get(finding.id) ?? null, series, patches, code: old, revision });
   }
 
   const heat = new Map(analysis.traffic.buildings.map((item) => [item.path, item.share]));
