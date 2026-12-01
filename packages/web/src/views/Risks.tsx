@@ -43,6 +43,7 @@ function View({ report }: { report: Report }) {
         <p className="max-w-[70ch] text-ink2">{top[0]!.why} {report.coverageMeasured ? '' : 'Test coverage was not measured, so every score has a range.'}</p>
         <p className="border-l-2 border-ink pl-4 font-semibold">Review {top[0]!.functions[0]?.name ?? fileName(top[0]!.id)} first{top[0]!.functions[0] ? `, its most complex function, at line ${top[0]!.functions[0].line}` : ''}.</p>
       </header>
+      <h2 className="sr-only">The five riskiest files</h2>
       <ol className="grid">
         {top.map((risk, i) => (
           <li key={risk.id} className="border-t border-line">

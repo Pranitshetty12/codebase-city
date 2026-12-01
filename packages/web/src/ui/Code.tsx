@@ -39,11 +39,11 @@ export function Code({ text, from = 1, to, mark, height = '26rem', label }: { te
 }
 
 /** A change, with signs as well as tints. */
-export function Patch({ patch, limit, wrap = false }: { patch: string; limit?: number; wrap?: boolean }) {
+export function Patch({ patch, limit, wrap = false, label }: { patch: string; label: string; limit?: number; wrap?: boolean }) {
   const all = patch.replace(/\n$/, '').split('\n').filter((line) => limit === undefined || !line.startsWith('@@'));
   const lines = limit === undefined ? all : all.slice(0, limit);
   return (
-    <div tabIndex={0} role="region" aria-label="The changed lines" className="overflow-x-auto bg-ground py-2 font-mono text-[0.84rem] leading-[1.6]">
+    <div tabIndex={0} role="region" aria-label={label} className="overflow-x-auto bg-ground py-2 font-mono text-[0.84rem] leading-[1.6]">
       <div className={wrap ? '' : 'w-max min-w-full'}>
         {lines.map((line, i) => (
           <div key={i} className={`grid pr-4 ${wrap ? 'grid-cols-[1.8rem_minmax(0,1fr)] whitespace-pre-wrap [overflow-wrap:anywhere]' : 'grid-cols-[1.8rem_auto] whitespace-pre'} ${line.startsWith('@@') ? 'text-ink3' : line.startsWith('-') ? 'text-ink2' : 'bg-[color-mix(in_oklab,var(--plan)_14%,transparent)]'}`}>

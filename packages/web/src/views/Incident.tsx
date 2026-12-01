@@ -77,7 +77,7 @@ function Why({ report, finding }: { report: Report; finding: FindingReport }) {
             {finding.patches[shown.commit]!.slice(0, 4).map((item) => (
               <div key={item.path}>
                 <h3 className="border-b border-line px-4 py-2 text-sm font-medium"><code className="[overflow-wrap:anywhere]">{item.path}</code></h3>
-                <Patch patch={item.patch} />
+                <Patch patch={item.patch} label={`Changed lines in ${item.path}`} />
               </div>
             ))}
           </div>

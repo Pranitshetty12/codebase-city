@@ -39,7 +39,7 @@ export function Picture({ report, finding }: { report: string; finding: FindingR
           <>
             <p className="text-lg leading-snug font-semibold">{suspect.subject}</p>
             <p className="text-sm text-ink2"><code>{short(suspect.commit)}</code> by {suspect.author}{file ? <> in <code className="break-all">{file}</code></> : null}</p>
-            {patch && <Patch patch={patch.patch} limit={6} wrap />}
+            {patch && <Patch patch={patch.patch} limit={6} wrap label="What changed, in short" />}
           </>
         ) : (
           <p>{finding.causes.note ?? 'No commit could be linked to this.'}</p>
