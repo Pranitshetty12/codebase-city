@@ -12,7 +12,7 @@
 | M8 Evaluation | done, tag `m8`. Engine frozen at `engine-freeze`, held-out run once |
 | M9 Polish, docs, demo | done, tag `v1.0.0` |
 
-**Next step:** nothing is open. The repository is private. Making it public, deploying or deleting the milestone
+**Next step:** nothing is open. The repository is public since 2026-12-01. Deploying or deleting the milestone
 branches needs the owner's word.
 
 Notes
