@@ -44,17 +44,38 @@ export function phaseOf(finding: FindingReport, time: number): Phase {
   return time < finding.since ? 'before' : time <= finding.last ? 'during' : 'after';
 }
 
-/** The buildings that matter for a finding: where it burns and what the failing request ran through. */
+/** The chain from the page a person is on to the place that fails, in order. */
+export function chainOf(finding: FindingReport): string[] {
+  const chain: string[] = [];
+  const add = (id: string | null | undefined): void => {
+    if (id && !chain.includes(id)) chain.push(id);
+  };
+  add(finding.features[0]?.via[0]?.file);
+  const byId = new Map(finding.example.spans.map((span) => [span.id, span]));
+  const root = finding.example.spans.find((span) => span.parent === null || !byId.has(span.parent));
+  add(root?.building);
+  // Down the spans that failed, then down the error's own stack.
+  const { slow } = finding.cause;
+  const deepest = [...finding.example.spans].reverse().find((span) => (slow ? span.building === slow.building && span.function === slow.function : span.error && span.exception));
+  const up: string[] = [];
+  for (let span = deepest; span; span = span.parent ? byId.get(span.parent) : undefined) if (span.building) up.unshift(span.building);
+  up.forEach(add);
+  // Frames without a span of their own are wrappers, except where the error starts.
+  const ran = new Set(finding.example.spans.map((span) => span.building));
+  if (!slow) for (const frame of [...finding.cause.frames].reverse()) if (ran.has(frame.building)) add(frame.building);
+  for (const id of finding.buildings) {
+    const at = chain.indexOf(id);
+    if (at >= 0) chain.splice(at, 1);
+    chain.push(id);
+  }
+  return chain;
+}
+
+/** Only what matters: the chain, and the files the likeliest commit changed. */
 export function focusOf(report: Report, finding: FindingReport | null): Set<string> {
-  const focus = new Set<string>();
-  if (!finding) return focus;
-  for (const path of finding.buildings) focus.add(path);
-  for (const span of finding.example.spans) if (span.building && span.origin !== 'unmapped') focus.add(span.building);
-  const commit = finding.causes.suspects[0];
-  for (const path of commit?.files ?? []) focus.add(path);
-  for (const feature of finding.features) for (const step of feature.via) focus.add(step.file);
-  void report;
-  return focus;
+  if (!finding) return new Set();
+  const known = new Set(report.buildings.map((building) => building.id));
+  return new Set([...chainOf(finding), ...(finding.causes.suspects[0]?.files ?? [])].filter((id) => known.has(id)));
 }
 
 /** The order a request visits buildings in, without repeats in a row. */
