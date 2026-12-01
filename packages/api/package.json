@@ -1,0 +1,16 @@
+{
+  "name": "@codecity/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": {
+    "@codecity/analyzer": "workspace:*",
+    "@codecity/collector": "workspace:*",
+    "@codecity/correlator": "workspace:*",
+    "@codecity/replayer": "workspace:*",
+    "@fastify/static": "11.0.0",
+    "fastify": "5.12.8"
+  }
+}
