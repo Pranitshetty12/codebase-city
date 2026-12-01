@@ -14,10 +14,10 @@ const KIND: Record<string, string> = { burning: 'Burning', cracked: 'Cracked', h
 
 function View({ report }: { report: Report }) {
   const suspect = report.findings[0]?.causes.suspects[0]?.commit;
-  const [head, setHead] = useState(report.merges.find((item) => item.head === suspect)?.head ?? report.merges[0]?.head ?? '');
+  const [head, setHead] = useState(report.merges.find((item) => item.head === suspect && item.level > 0)?.head ?? report.merges.find((item) => item.level > 0)?.head ?? report.merges[0]?.head ?? '');
   const check = report.merges.find((item) => item.head === head);
   if (!check) return <div className="page grid gap-3 pt-7"><h1 className="text-2xl">There is no change to check in this recording.</h1><p className="text-ink2">Only one version was deployed. Check your own change with <code>codecity risk BASE HEAD</code>.</p></div>;
-  const command = `pnpm codecity risk ${check.base.replace(/\^$/, '~1').slice(0, 40)} ${short(check.head)}`;
+  const command = `pnpm codecity risk ${check.base.endsWith('^') ? `${short(check.base)}~1` : short(check.base)} ${short(check.head)}`;
   return (
     <div className="page grid gap-8 pt-7">
       <header className="grid gap-4">

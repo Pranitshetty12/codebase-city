@@ -80,7 +80,7 @@ export async function checkMerge(repo: string, base: string, head: string, model
     base,
     head,
     touched,
-    sentence: `${joined ? `This change touches ${joined}, out of ${count(touched.length, 'file', 'files')} changed.` : `This change touches ${count(touched.length, 'file', 'files')} and none of them stands out in what was measured.`}${traffic}`,
+    sentence: `${joined ? `This change touches ${joined}, out of ${count(touched.length, 'file', 'files')} changed.` : touched.length === 0 ? 'This change touches no file that was read.' : `This change touches ${count(touched.length, 'file, which does not stand', 'files, and none of them stands')} out in what was measured.`}${traffic}`,
     action: burning ? `Finish the open finding in ${first!.path} before merging.` : cracked ? `Ask for a second review of ${first!.path}${first!.functions[0] ? `, starting with ${first!.functions[0]}` : ''}.` : hot ? `Test ${first!.path} under load before merging.` : 'Review it as usual.',
     level: burning ? 2 : cracked || hot ? 1 : 0,
   };
