@@ -54,10 +54,13 @@ await hold(45);
 // The city with everything on.
 await open(`${hero}/city`);
 await page.getByRole('button', { name: 'Everything', exact: true }).click();
+const since = (await (await page.request.get(`${base}/api/reports/checkout-null-crash`)).json()).findings[0].since;
+await page.getByRole('slider', { name: 'Time in the recording' }).fill(String(since - 7000));
+await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
 await page.waitForTimeout(400);
 await hold(24);
-await page.getByRole('button', { name: 'Play the requests' }).click();
-await hold(100);
+await page.getByRole('button', { name: 'Play the requests' }).dispatchEvent('click');
+await hold(130);
 await browser.close();
 
 const frames = readdirSync(folder).filter((name) => name.endsWith('.png')).sort().map((name) => join(folder, name));
