@@ -4,7 +4,7 @@ import type { FindingReport, Report } from '@codecity/api';
 import { CityStage } from '../city/CityStage.tsx';
 import { useReport, useReports } from '../lib/api.ts';
 import { clock, day, plural, rate, short } from '../lib/format.ts';
-import { focusOf, momentAt, pathOf, phaseOf } from '../lib/moment.ts';
+import { chainOf, focusOf, momentAt, phaseOf } from '../lib/moment.ts';
 import { reducedMotion } from '../lib/theme.ts';
 import { FireMark, LabelTag } from '../ui/LabelTag.tsx';
 import { Loading, Problem } from '../ui/states.tsx';
@@ -14,7 +14,7 @@ import { Timeline } from '../ui/Timeline.tsx';
 export default function Landing() {
   const reports = useReports();
   const hero = reports.state === 'ready' ? (reports.data.reports.find((item) => item.hero) ?? reports.data.reports[0]) : undefined;
-  const report = useReport(hero?.id ?? '');
+  const report = useReport(hero?.id ?? null);
   if (reports.state === 'error') return <Problem title="The reports could not be read" detail={reports.message} action={<button type="button" className="btn main" onClick={reports.retry}>Try again</button>} />;
   if (reports.state === 'ready' && !hero) return <Problem title="There are no reports yet" detail="Record the demo with scripts/record.mjs and scripts/report.mjs, or start codecity serve on your own repository." />;
   if (report.state === 'error') return <Problem title="The sample could not be opened" detail={report.message} action={<button type="button" className="btn main" onClick={report.retry}>Try again</button>} />;
@@ -46,7 +46,7 @@ function Sample({ report, finding, others }: { report: Report; finding: FindingR
   const [all, setAll] = useState(false);
   const pending = useRef(0);
   const focus = useMemo(() => focusOf(report, finding), [report, finding]);
-  const route = useMemo(() => pathOf(finding.example.spans), [finding]);
+  const route = useMemo(() => chainOf(finding), [finding]);
   const bucket = Math.floor((time - report.from) / report.traffic.bucketMs);
   const moment = useMemo(() => momentAt(report, report.from + (bucket + 0.5) * report.traffic.bucketMs), [report, bucket]);
   const frame = useMemo(() => (all ? null : [...focus]), [all, focus]);
@@ -77,7 +77,7 @@ function Sample({ report, finding, others }: { report: Report; finding: FindingR
     <>
       <section className="page grid gap-6 pt-7 !pb-10">
         <header className="grid gap-3">
-          <h1 className="min-h-[2.3em] max-w-[30ch] text-2xl leading-[1.12]" aria-live="polite">{phase === 'during' && <span className="mr-2 inline-block translate-y-1"><FireMark size={34} /></span>}{head}</h1>
+          <h1 className="min-h-[2.3em] max-w-[40ch] text-2xl leading-[1.12]" aria-live="polite">{phase === 'during' && <span className="mr-2 inline-block translate-y-1"><FireMark size={34} /></span>}{head}</h1>
           <p className="max-w-[70ch] text-ink2">{detail}</p>
         </header>
         <div className="grid gap-4">
@@ -94,7 +94,7 @@ function Sample({ report, finding, others }: { report: Report; finding: FindingR
             <button type="button" className="btn" aria-pressed={all} onClick={() => setAll(!all)}>Everything</button>
             <Link className="btn ml-auto" to={`/i/${report.id}`}>Open this finding</Link>
           </div>
-          <Timeline report={report} time={time} onTime={(now) => { setPlaying(false); setTime(now); }} />
+          <Timeline report={report} finding={finding} time={time} onTime={(now) => { setPlaying(false); setTime(now); }} />
           <p className="text-sm text-ink2">Drag the timeline. This is recorded real output: a demo shop ran with OpenTelemetry on {day(report.from)} at {clock(report.from)} UTC, under generated load, and the engine read its traces. The shop, its bad commit and its visitors were made for this demo.</p>
         </div>
       </section>
@@ -106,7 +106,7 @@ function Sample({ report, finding, others }: { report: Report; finding: FindingR
               ['What is failing now?', `An error rate above that code's own normal, grouped by where the error starts. Here: ${finding.sentence}`, `/i/${report.id}`, 'Read the finding'],
               ['Why?', 'Suspect commits are ranked by what they changed and what ran. Then the failing request is replayed in sealed containers on the commit and on its parent, five times each, after both have agreed with themselves.', `/i/${report.id}/finding/${finding.id}`, 'See the replay'],
               ['What breaks next?', 'A risk score from churn, past fixes, complexity, owners and missing tests. Every part is shown, and what was not measured widens the score.', `/i/${report.id}/risk`, 'See the five riskiest'],
-              ['Is this change safe to look at lightly?', 'Whether a change touches burning, cracked or busy code. The same check runs in a pull request.', `/i/${report.id}/merge`, 'Check a change'],
+              ['Should this change get a second look?', 'Whether a change touches burning, cracked or busy code. The same check runs in a pull request.', `/i/${report.id}/merge`, 'Check a change'],
               ['Where does a request go?', 'Building by building, with what was observed kept apart from what was only inferred.', `/i/${report.id}/requests`, 'Follow a request'],
             ] as const).map(([question, answer, to, action]) => (
               <div key={question} className="contents">
@@ -123,7 +123,7 @@ function Sample({ report, finding, others }: { report: Report; finding: FindingR
           <ul className="grid">
             {others.map((item) => (
               <li key={item.id}>
-                <Link to={`/i/${item.id}`} className="row-link grid gap-1 border-t border-line py-3 text-ink no-underline sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_auto] sm:gap-6">
+                <Link to={`/i/${item.id}`} className="row-link grid gap-1 border-t border-line py-3 text-ink no-underline sm:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
                   <span className="font-semibold">{item.title}</span>
                   <span className="text-ink2">{item.findings[0]?.sentence ?? 'No fire was found.'}</span>
                   {item.findings[0] ? <LabelTag label={item.findings[0].label as 'CONFIRMED'} /> : <span className="text-sm text-ink2">Nothing above normal</span>}

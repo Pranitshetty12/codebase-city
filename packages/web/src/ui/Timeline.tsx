@@ -1,12 +1,15 @@
 import { useId, useRef, useState } from 'react';
-import type { Report } from '@codecity/api';
+import type { FindingReport, Report } from '@codecity/api';
 import { clock, clockSeconds, plural, short } from '../lib/format.ts';
 
 const HEIGHT = 92;
 
 /** Requests over time, with the failing part in the fire color and deploys as pencil lines. */
-export function Timeline({ report, time, onTime, compact = false }: { report: Report; time: number | null; onTime?: (time: number) => void; compact?: boolean }) {
-  const { buckets, bucketMs, from, to } = report.traffic;
+export function Timeline({ report, finding, time, onTime, compact = false }: { report: Report; finding?: FindingReport | null; time: number | null; onTime?: (time: number) => void; compact?: boolean }) {
+  const { bucketMs, from, to } = report.traffic;
+  // With a finding the bars count only its own routes, so the failure is not lost among other requests.
+  const buckets = report.traffic.buckets.map((bucket, i) => ({ at: bucket.at, requests: finding?.series?.[i]?.[0] ?? bucket.requests, failed: finding?.series?.[i]?.[1] ?? bucket.failed }));
+  const routes = finding ? finding.routes.map((item) => item.route).join(', ') : null;
   const [hover, setHover] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -17,7 +20,7 @@ export function Timeline({ report, time, onTime, compact = false }: { report: Re
   return (
     <figure className="m-0 grid gap-2">
       <figcaption className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink2">
-        <span className="flex items-center gap-2"><i className="inline-block h-3 w-3 bg-ink3" /> Requests</span>
+        <span className="flex items-center gap-2"><i className="inline-block h-3 w-3 bg-ink3" /> {routes ? <>Requests to <code>{routes}</code></> : 'Requests'}</span>
         <span className="flex items-center gap-2"><i className="inline-block h-3 w-3 bg-fire" /> Requests that failed</span>
         <span className="flex items-center gap-2"><i className="inline-block h-3.5 w-0 border-l-2 border-dashed border-plan" /> New version</span>
         <span className="num ml-auto">{shown ? `${clockSeconds(shown.at)}: ${plural(shown.requests, 'request')}, ${shown.failed} failed` : `Each bar is ${(bucketMs / 1000).toFixed(1)} s. Most in one bar: ${top}`}</span>
@@ -31,7 +34,7 @@ export function Timeline({ report, time, onTime, compact = false }: { report: Re
         }}
         onPointerLeave={() => setHover(null)}
       >
-        <svg width="100%" height={height} viewBox={`0 0 ${buckets.length * 10} ${height}`} preserveAspectRatio="none" role="img" aria-label={`${plural(report.traffic.requests, 'request')} from ${clock(from)} to ${clock(to)}, of which ${report.traffic.failed} failed`} className="block">
+        <svg width="100%" height={height} viewBox={`0 0 ${buckets.length * 10} ${height}`} preserveAspectRatio="none" role="img" aria-label={`${plural(buckets.reduce((sum, bucket) => sum + bucket.requests, 0), 'request')} from ${clock(from)} to ${clock(to)}, of which ${buckets.reduce((sum, bucket) => sum + bucket.failed, 0)} failed`} className="block">
           {buckets.map((bucket, i) => {
             const all = (bucket.requests / top) * (height - 6);
             const bad = (bucket.failed / top) * (height - 6);

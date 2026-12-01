@@ -7,7 +7,7 @@ import type { StageHandle } from '../city/CityStage.tsx';
 import { MiniMap } from '../city/MiniMap.tsx';
 import { cityData } from '../city/model.ts';
 import { clockSeconds, day, fileName, plural, short } from '../lib/format.ts';
-import { focusOf, momentAt, pathOf } from '../lib/moment.ts';
+import { focusOf, momentAt, chainOf } from '../lib/moment.ts';
 import { reducedMotion } from '../lib/theme.ts';
 import { Code } from '../ui/Code.tsx';
 import { Gate } from '../ui/Gate.tsx';
@@ -52,7 +52,7 @@ function Explorer({ report }: { report: Report }) {
     if (kinds.size > 0) return new Set([...report.buildings.filter((building) => kinds.has(building.kind)).map((building) => building.id), ...(kinds.has('schema') ? report.tables.map((table) => table.id) : [])]);
     return all ? null : base;
   }, [all, base, kinds, report]);
-  const route = useMemo(() => (!all && finding && kinds.size === 0 ? pathOf(finding.example.spans) : []), [all, finding, kinds]);
+  const route = useMemo(() => (!all && finding && kinds.size === 0 ? chainOf(finding) : []), [all, finding, kinds]);
   const bucket = time === null ? null : Math.floor((time - report.from) / report.traffic.bucketMs);
   const moment = useMemo(() => (commit !== null ? { requests: new Map(), failed: new Map(), burning: new Set<string>(), total: 0, totalFailed: 0 } : momentAt(report, bucket === null ? null : report.from + (bucket + 0.5) * report.traffic.bucketMs)), [report, bucket, commit]);
   const sizes = useMemo(() => {
@@ -88,7 +88,7 @@ function Explorer({ report }: { report: Report }) {
   const step = commit === null ? null : report.history[commit];
   const burning = [...moment.burning];
   return (
-    <div className="mx-auto grid max-w-[120rem] gap-3 px-[clamp(1rem,2vw,2rem)] pb-8 pt-4">
+    <div className="mx-auto grid max-w-[96rem] gap-3 px-[clamp(1rem,3vw,2.5rem)] pb-8 pt-4">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="grid gap-0.5">
           <h1 className="text-lg">{step ? `On ${day(step.date)}, after "${step.subject}", there were ${plural(sizes?.size ?? 0, 'file')}` : burning.length > 0 ? `${burning.map(fileName).join(' and ')} ${burning.length === 1 ? 'is' : 'are'} burning${time === null ? ' in this recording' : ` at ${clockSeconds(time)}`}` : time === null ? `No fire in this recording of ${plural(moment.total, 'request')}` : `No fire at ${clockSeconds(time)}`}</h1>
@@ -141,7 +141,7 @@ function Explorer({ report }: { report: Report }) {
           {mode === 'incident' && <button type="button" className="btn" onClick={play} title={reducedMotion() ? 'Moving requests are off because this device asks for reduced motion' : undefined}>{playing ? 'Pause' : 'Play the requests'}</button>}
           {mode === 'incident' && time !== null && <button type="button" className="btn" onClick={() => { setPlaying(false); setTime(null); }}>Whole recording</button>}
         </div>
-        {mode === 'incident' ? <Timeline report={report} time={time} onTime={(now) => { setPlaying(false); setTime(now); }} compact /> : (
+        {mode === 'incident' ? <Timeline report={report} finding={finding} time={time} onTime={(now) => { setPlaying(false); setTime(now); }} compact /> : (
           <label className="grid gap-1 text-sm">
             <span className="text-ink2">Commit {(commit ?? 0) + 1} of {report.history.length}. Buildings keep their places as the code grows.</span>
             <input type="range" min={0} max={report.history.length - 1} value={commit ?? 0} aria-valuetext={step?.subject} onChange={(event) => setCommit(Number(event.target.value))} className="w-full accent-[var(--ink)]" />
