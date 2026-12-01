@@ -2,7 +2,50 @@
 
 Written by `node evaluation/tables.mjs`. Do not edit by hand.
 
+On 16 held-out incidents, run once after the engine was frozen, the true commit was ranked first in 9 of 11 (52% to 95%) of those with a fault, and confirmed by replay in 9 of 11 (52% to 95%). There were 0 false confirmations.
+
 The risk score beats random in 3 of 3 repositories, lines of code in 0 and a plain commit count in 2, counting only differences whose 95% interval is above zero. Where it does not beat a commit count, the commit count is the simpler choice.
+
+## Held out: is the true cause ranked first?
+
+11 incidents with a fault, as measured by the independent truth program. Counts with 95% intervals. The baselines see the same deploy.
+
+| Method | Commit 1st | Commit in top 3 | Missed | File 1st | File in top 3 |
+| --- | --- | --- | --- | --- | --- |
+| Codebase City | 9 of 11 (52% to 95%) | 9 of 11 (52% to 95%) | 2 | 9 of 11 (52% to 95%) | 9 of 11 (52% to 95%) |
+| Newest commit | 2 of 11 (5% to 48%) | 8 of 11 (43% to 90%) | 3 | 2 of 11 (5% to 48%) | 8 of 11 (43% to 90%) |
+| Most changed file | 0 of 11 (0% to 26%) | 5 of 11 (21% to 72%) | 6 | 0 of 11 (0% to 26%) | 5 of 11 (21% to 72%) |
+| Top stack frame | 7 of 11 (35% to 85%) | 7 of 11 (35% to 85%) | 4 | 7 of 11 (35% to 85%) | 8 of 11 (43% to 90%) |
+| Error count list | 10 of 11 (62% to 98%) | 10 of 11 (62% to 98%) | 1 | 3 of 11 (10% to 57%) | 10 of 11 (62% to 98%) |
+
+## Held out: what was confirmed?
+
+An incident counts once. A false confirmation is a CONFIRMED label on a commit that the truth program does not call the cause, or on an incident with no fault.
+
+| Incidents | Confirmed, right commit | False confirmations | Likely | Unstable | Unknown | No finding |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11 with a fault | 9 of 11 (52% to 95%) | 0 | 0 | 0 | 0 | 2 |
+| 5 without a fault | not possible | 0 | 0 | 0 | 0 | 5 |
+
+## Held out: tests and mapping
+
+A generated test counts as good when it was really run, failed on the commit and passed on its parent.
+
+| Measure | Result |
+| --- | --- |
+| Generated tests that fail on the commit and pass on its parent | 9 of 9 (70% to 100%) |
+| Spans that could not be mapped to code | 34,603 of 155,614 (22%) |
+| Truth and author agree on whether there is a fault | 16 of 16 (81% to 100%) |
+| Claims the short truth run missed, settled by a longer one | 1: h04 is a fault |
+
+## Held out: every incident that did not go as hoped
+
+Faults that were not confirmed, and findings where there was no fault.
+
+| Incident | Truth | Engine |
+| --- | --- | --- |
+| h01 | src/server/services/reviews.ts breaks POST /api/products/:sku/reviews | no finding |
+| h08 | src/server/services/carts.ts breaks PUT /api/carts/:id/discount | no finding |
 
 ## Development: is the true cause ranked first?
 
@@ -42,9 +85,9 @@ The last quarter of each history is the future. AUC is the chance that a file th
 
 | Repository | Files, fixed later | Risk score | Commit count | Lines of code | Random | Score minus commit count | Score minus lines |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| honojs/hono | 239, 97 | 0.88 (0.84 to 0.92) | 0.80 (0.74 to 0.85) | 0.84 (0.79 to 0.89) | 0.48 (0.41 to 0.56) | 0.04 to 0.12 | -0.00 to 0.09 |
+| honojs/hono | 239, 97 | 0.88 (0.84 to 0.92) | 0.80 (0.74 to 0.85) | 0.84 (0.79 to 0.89) | 0.48 (0.41 to 0.56) | 0.04 to 0.12 | 0.00 to 0.09 |
 | colinhacks/zod | 209, 85 | 0.86 (0.81 to 0.91) | 0.80 (0.73 to 0.85) | 0.82 (0.76 to 0.88) | 0.50 (0.42 to 0.58) | 0.03 to 0.10 | -0.01 to 0.10 |
-| butterfly-effect (author's own) | 124, 11 | 0.85 (0.73 to 0.95) | 0.78 (0.60 to 0.94) | 0.78 (0.65 to 0.91) | 0.49 (0.35 to 0.65) | -0.00 to 0.16 | -0.05 to 0.19 |
+| butterfly-effect (author's own) | 124, 11 | 0.85 (0.73 to 0.95) | 0.78 (0.60 to 0.94) | 0.78 (0.65 to 0.91) | 0.49 (0.35 to 0.65) | 0.00 to 0.16 | -0.05 to 0.19 |
 
 ## Cracks: fixed files among the top tenth
 
