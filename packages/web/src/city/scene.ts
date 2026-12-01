@@ -164,9 +164,6 @@ export class CityScene {
   #flying = false;
   #disposed = false;
   #size = { width: 1, height: 1 };
-  /** Frame gaps while something moves, for measuring. */
-  readonly gaps: number[] = [];
-  measuring = false;
   still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** Frames drawn since the scene began. */
   drawn = 0;
@@ -734,7 +731,6 @@ export class CityScene {
     this.#controls.update();
     this.#renderer.render(this.#scene, this.#camera);
     this.drawn++;
-    if (this.measuring) this.gaps.push(gap);
     this.#labels();
     if (this.#tweens.size > 0 || this.#moving) this.invalidate();
     else this.#lastFrame = 0;
