@@ -858,6 +858,11 @@ export class CityScene {
     return this.#renderer.domElement.toDataURL('image/png');
   }
 
+  /** Requests on the streets in the last frame. */
+  get movingCount(): number {
+    return this.#movers?.count ?? 0;
+  }
+
   get info(): { calls: number; triangles: number } {
     return { calls: this.#renderer.info.render.calls, triangles: this.#renderer.info.render.triangles };
   }
