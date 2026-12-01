@@ -4,6 +4,8 @@ Written by `node evaluation/tables.mjs`. Do not edit by hand.
 
 On 16 held-out incidents, run once after the engine was frozen, the true commit was ranked first in 9 of 11 (52% to 95%) of those with a fault, and confirmed by replay in 9 of 11 (52% to 95%). There were 0 false confirmations.
 
+The error count list ranked the true commit first in 10 of 11, more than Codebase City. The intervals overlap, and it confirms nothing.
+
 The risk score beats random in 3 of 3 repositories, lines of code in 0 and a plain commit count in 2, counting only differences whose 95% interval is above zero. Where it does not beat a commit count, the commit count is the simpler choice.
 
 ## Held out: is the true cause ranked first?
