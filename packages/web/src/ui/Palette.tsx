@@ -15,7 +15,7 @@ export function Palette({ open, onClose, reports, id }: { open: boolean; onClose
   const [query, setQuery] = useState('');
   const [at, setAt] = useState(0);
   const navigate = useNavigate();
-  const report = useReport(open && id ? id : (reports[0]?.id ?? ''));
+  const report = useReport(open && id ? id : null);
   useEffect(() => {
     const box = dialog.current;
     if (!box) return;

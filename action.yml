@@ -1,0 +1,49 @@
+name: Codebase City
+description: Says whether a change touches burning, cracked or busy code, in the job summary. Nothing is uploaded.
+inputs:
+  base: { description: The commit to compare with, required: true }
+  head: { description: The commit to check, default: HEAD }
+  project: { description: Folder of the project inside the repository, default: '' }
+  spans: { description: A SQLite file written by codecity collect, default: '' }
+  coverage: { description: A coverage-final.json file, default: '' }
+  fail-on: { description: 'Fail the job at this level or above: never, look or burning', default: never }
+outputs:
+  level: { description: '0 nothing stands out, 1 worth a look, 2 burning', value: '${{ steps.check.outputs.level }}' }
+  report: { description: Path of the JSON report, value: '${{ steps.check.outputs.report }}' }
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with: { node-version: 24 }
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npx --yes "$(node -p "require('./package.json').packageManager")" install --frozen-lockfile --prod=false --ignore-scripts > /dev/null
+    - id: check
+      shell: bash
+      env:
+        BASE: ${{ inputs.base }}
+        HEAD_REV: ${{ inputs.head }}
+        PROJECT: ${{ inputs.project }}
+        SPANS: ${{ inputs.spans }}
+        COVERAGE: ${{ inputs.coverage }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        ACTION: ${{ github.action_path }}
+      run: |
+        out="$RUNNER_TEMP/codecity"
+        mkdir -p "$out"
+        args=(risk "$BASE" "$HEAD_REV" --repo "$GITHUB_WORKSPACE" --json "$out/report.json" --markdown "$out/summary.md")
+        if [ -n "$PROJECT" ]; then args+=(--project "$PROJECT"); fi
+        if [ -n "$SPANS" ]; then args+=(--spans "$SPANS"); fi
+        if [ -n "$COVERAGE" ]; then args+=(--coverage "$COVERAGE"); fi
+        level=0
+        node --no-warnings "$ACTION/packages/cli/src/main.ts" "${args[@]}" > /dev/null || level=$?
+        if [ "$level" -gt 2 ]; then exit "$level"; fi
+        cat "$out/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        echo "level=$level" >> "$GITHUB_OUTPUT"
+        echo "report=$out/report.json" >> "$GITHUB_OUTPUT"
+        case "$FAIL_ON" in
+          look) if [ "$level" -ge 1 ]; then exit 1; fi ;;
+          burning) if [ "$level" -ge 2 ]; then exit 1; fi ;;
+          never) ;;
+          *) echo "fail-on must be never, look or burning" >&2; exit 64 ;;
+        esac

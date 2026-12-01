@@ -54,7 +54,7 @@ export function useLoad<T>(path: string | null): Loaded<T> & { retry: () => void
   return { ...loaded, retry: () => { setValue({ path: null, loaded: { state: 'loading' } }); setAttempt((n) => n + 1); } };
 }
 
-export const useReport = (id: string): ReturnType<typeof useLoad<Report>> => useLoad<Report>(`/api/reports/${encodeURIComponent(id)}`);
+export const useReport = (id: string | null): ReturnType<typeof useLoad<Report>> => useLoad<Report>(id === null ? null : `/api/reports/${encodeURIComponent(id)}`);
 export const useReports = (): ReturnType<typeof useLoad<{ reports: Summary[]; live: boolean }>> => useLoad('/api/reports');
 
 export async function saveMark(id: string, mark: 'real' | 'not-useful' | null): Promise<void> {

@@ -67,9 +67,9 @@ export function apiApp(options: ApiOptions): FastifyInstance {
     return { mark };
   });
   if (options.web && existsSync(options.web)) {
-    void app.register(fastifyStatic, { root: options.web, wildcard: false });
+    void app.register(fastifyStatic, { root: options.web });
     app.setNotFoundHandler((request, reply) => {
-      if (request.url.startsWith('/api/') || request.method !== 'GET') return reply.status(404).send({ message: 'Not found' });
+      if (request.url.startsWith('/api/') || request.url.startsWith('/assets/') || request.method !== 'GET') return reply.status(404).send({ message: 'Not found' });
       return reply.type('text/html').send(readFileSync(join(options.web!, 'index.html')));
     });
   }

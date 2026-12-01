@@ -71,14 +71,16 @@ function nameOf(node: FunctionNode): string | null {
     return own ? (owner ? `${owner}.${own}` : own) : null;
   }
   if (node.name) return node.name.text;
-  // const name = () => …, and const name = wrap(() => …)
+  // const name = () => …, and const name = wrap(() => …). A callback such as list.map(() => …) has no name.
   let parent: ts.Node = node.parent;
-  for (let depth = 0; depth < 3; depth++) {
-    if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name)) return parent.name.text;
-    if (ts.isPropertyAssignment(parent) && ts.isIdentifier(parent.name)) return parent.name.text;
-    if (!ts.isCallExpression(parent) && !ts.isParenthesizedExpression(parent) && !ts.isAsExpression(parent)) return null;
+  while (ts.isParenthesizedExpression(parent) || ts.isAsExpression(parent) || ts.isSatisfiesExpression(parent)) parent = parent.parent;
+  if (ts.isCallExpression(parent)) {
+    const callee = parent.expression;
+    const wraps = ts.isIdentifier(callee) ? !/^(?:use|set|require)/.test(callee.text) : ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && /^[A-Z]/.test(callee.expression.text);
+    if (!wraps) return null;
     parent = parent.parent;
   }
+  if ((ts.isVariableDeclaration(parent) || ts.isPropertyAssignment(parent)) && ts.isIdentifier(parent.name)) return parent.name.text;
   return null;
 }
 

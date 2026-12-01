@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import type { FindingReport, Report } from '@codecity/api';
 import { CityStage } from '../city/CityStage.tsx';
 import { plural } from '../lib/format.ts';
-import { focusOf, momentAt, pathOf } from '../lib/moment.ts';
+import { focusOf, momentAt, chainOf } from '../lib/moment.ts';
 import { Gate } from '../ui/Gate.tsx';
 import { LabelTag } from '../ui/LabelTag.tsx';
 import { Legend } from '../ui/Legend.tsx';
@@ -23,7 +23,7 @@ function View({ report }: { report: Report }) {
     <div className="page grid gap-8 pt-7">
       {finding ? <Headline report={report} finding={finding} /> : <Quiet report={report} />}
       {finding && <Picture report={report.id} finding={finding} />}
-      <Timeline report={report} time={null} />
+      <Timeline report={report} finding={finding} time={null} />
       {report.findings.length > 1 && (
         <section className="grid gap-3">
           <h2 className="text-lg">Also found</h2>
@@ -40,7 +40,7 @@ function View({ report }: { report: Report }) {
 export function Headline({ report, finding, link = true }: { report: Report; finding: FindingReport; link?: boolean }) {
   return (
     <header className="grid gap-4">
-      <h1 className="max-w-[26ch] text-2xl leading-[1.12] sm:max-w-[32ch]">{finding.sentence}</h1>
+      <h1 className="max-w-[40ch] text-2xl leading-[1.12]">{finding.sentence}</h1>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <LabelTag label={finding.label} />
         <p className="max-w-[62ch] text-ink2">{finding.labelReason}</p>
@@ -71,7 +71,7 @@ function CityPreview({ report, finding }: { report: Report; finding: FindingRepo
   const theme = useTheme();
   const [all, setAll] = useState(false);
   const focus = useMemo(() => focusOf(report, finding), [report, finding]);
-  const route = useMemo(() => (finding ? pathOf(finding.example.spans) : []), [finding]);
+  const route = useMemo(() => (finding ? chainOf(finding) : []), [finding]);
   const moment = useMemo(() => momentAt(report, null), [report]);
   const frame = useMemo(() => (all || !finding ? null : [...focus]), [all, finding, focus]);
   const showAll = all || !finding;
@@ -80,7 +80,7 @@ function CityPreview({ report, finding }: { report: Report; finding: FindingRepo
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
           <h2 className="text-lg">{finding ? 'Where it happens' : 'The city'}</h2>
-          <p className="text-ink2">{showAll ? `All ${plural(report.buildings.length, 'file')} and ${plural(report.tables.length, 'table')}.` : `The ${plural(focus.size, 'building')} one failing request runs through. The rest is flat.`}</p>
+          <p className="text-ink2">{showAll ? `All ${plural(report.buildings.length, 'file')} and ${plural(report.tables.length, 'table')}.` : `From the page a visitor is on, in ${plural(route.length, 'step')}, to the code that fails. The rest is flat.`}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           {finding && (

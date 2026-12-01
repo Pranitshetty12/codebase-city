@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { listTree, parseConfig, pathProblem, readBlobs } from '@codecity/analyzer';
+import { listTree, parseConfig, pathProblem, readBlobs, resolveCommit } from '@codecity/analyzer';
 import type { CityConfig } from '@codecity/analyzer';
 import { decideLabel, describe, LABEL_REASONS } from '@codecity/correlator';
 import type { Finding, Label, Trace } from '@codecity/correlator';
@@ -145,8 +145,10 @@ export async function replayFinding(repo: string, finding: Finding, traces: read
 /** Returns true when the suspect is settled and no other suspect needs to be tried. */
 async function replaySuspect(repo: string, finding: Finding, commit: string, subject: string, plans: readonly Plan[], prefix: string, report: ReplayReport): Promise<boolean> {
   const versions: Version[] = [];
+  const before = await resolveCommit(repo, `${commit}^`).catch(() => null);
+  if (before === null) throw new NotReplayable(`${commit.slice(0, 7)} has no parent to compare with`);
   try {
-    const both = await Promise.allSettled([startVersion(repo, commit, prefix), startVersion(repo, `${commit}^`, prefix)]);
+    const both = await Promise.allSettled([startVersion(repo, commit, prefix), startVersion(repo, before, prefix)]);
     for (const item of both) if (item.status === 'fulfilled') versions.push(item.value);
     for (const item of both) if (item.status === 'rejected') throw item.reason;
     const [suspect, parent] = versions as [Version, Version];
