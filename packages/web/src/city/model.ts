@@ -42,7 +42,7 @@ export interface CityData {
 }
 
 const place = (lot: number): number => lot + Math.floor(lot / BLOCK) * GAP;
-export const heightOf = (lines: number): number => 0.22 + Math.sqrt(Math.max(1, lines)) * 0.145;
+export const heightOf = (lines: number): number => 0.25 + Math.sqrt(Math.max(1, lines)) * 0.175;
 
 /** Turns a report into positions. The same lot always gives the same place. */
 export function cityData(report: Pick<Report, 'buildings' | 'tables' | 'blocks' | 'risks'>, sizes?: ReadonlyMap<string, number>): CityData {
@@ -53,10 +53,10 @@ export function cityData(report: Pick<Report, 'buildings' | 'tables' | 'blocks' 
     const lines = sizes ? (sizes.get(building.path) ?? 0) : building.lines;
     plots.push({
       id: building.id, path: building.path, district: building.district, table: false, unknown: building.unknown !== null, x: place(building.lot.x), z: place(building.lot.y), lines, floors: building.functions.length,
-      width: 0.58 + Math.min(1, building.functions.length / 14) * 0.2, height: sizes && lines === 0 ? 0 : heightOf(lines), risk: risk.get(building.id) ?? null,
+      width: 0.66 + Math.min(1, building.functions.length / 14) * 0.2, height: sizes && lines === 0 ? 0 : heightOf(lines), risk: risk.get(building.id) ?? null,
     });
   }
-  for (const table of report.tables) if (table.lot) plots.push({ id: table.id, path: table.name, district: 'Tables', table: true, unknown: false, x: place(table.lot.x), z: place(table.lot.y), lines: 0, floors: 0, width: 0.62, height: 0.34, risk: null });
+  for (const table of report.tables) if (table.lot) plots.push({ id: table.id, path: table.name, district: 'Tables', table: true, unknown: false, x: place(table.lot.x), z: place(table.lot.y), lines: 0, floors: 0, width: 0.7, height: 0.34, risk: null });
   const blocks = report.blocks.map((block) => ({ x: place(block.x * BLOCK) + (BLOCK - 1) / 2, z: place(block.y * BLOCK) + (BLOCK - 1) / 2, district: block.district === '(tables)' ? 'Tables' : block.district }));
   const groups = new Map<string, Block[]>();
   for (const block of blocks) groups.set(block.district, [...(groups.get(block.district) ?? []), block]);

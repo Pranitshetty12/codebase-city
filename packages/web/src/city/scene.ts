@@ -197,8 +197,8 @@ export class CityScene {
     this.#scene.fog = new Fog(ground, 120, 520);
     for (const child of [...this.#scene.children]) if ('isLight' in child) this.#scene.remove(child);
     const dusk = t.ground.startsWith('#1');
-    this.#scene.add(new HemisphereLight(dusk ? 0x9fb6d0 : 0xffffff, dusk ? 0x39434f : 0xcdd6dc, dusk ? 1.5 : 1.9), new AmbientLight(0xffffff, dusk ? 0.25 : 0.5));
-    const sun = new DirectionalLight(dusk ? 0xffd9b8 : 0xffffff, dusk ? 1.9 : 1.5);
+    this.#scene.add(new HemisphereLight(dusk ? 0xb4c8de : 0xffffff, dusk ? 0x4b5867 : 0xcdd6dc, dusk ? 2.0 : 1.9), new AmbientLight(0xffffff, dusk ? 0.35 : 0.5));
+    const sun = new DirectionalLight(dusk ? 0xffd2a6 : 0xffffff, dusk ? 2.7 : 1.5);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0006;
@@ -253,8 +253,19 @@ export class CityScene {
     table.receiveShadow = true;
     this.#world.add(table);
 
+    // The drawing sheet under the model.
+    const reach = Math.ceil(data.radius * 3);
+    const grid: number[] = [];
+    for (let i = -reach; i <= reach; i += 4.15) {
+      grid.push(data.center.x + i, -0.085, data.center.z - reach, data.center.x + i, -0.085, data.center.z + reach);
+      grid.push(data.center.x - reach, -0.085, data.center.z + i, data.center.x + reach, -0.085, data.center.z + i);
+    }
+    const sheet = new BufferGeometry();
+    sheet.setAttribute('position', new Float32BufferAttribute(grid, 3));
+    this.#world.add(new LineSegments(sheet, new LineBasicMaterial({ color: new Color(t.ground).lerp(new Color(t.line), 0.34) })));
+
     const plateGeometry = new BoxGeometry(3.5, 0.08, 3.5);
-    const plates = new InstancedMesh(plateGeometry, new MeshLambertMaterial({ color: new Color(t.panel).lerp(new Color(t.card), dusk ? 0.12 : 0.4) }), data.blocks.length);
+    const plates = new InstancedMesh(plateGeometry, new MeshLambertMaterial({ color: new Color(t.panel).lerp(new Color(t.card), dusk ? 0.1 : 0.45) }), data.blocks.length);
     data.blocks.forEach((block, i) => plates.setMatrixAt(i, matrix.makeTranslation(block.x, -0.045, block.z)));
     plates.receiveShadow = true;
     this.#world.add(plates);
@@ -348,8 +359,9 @@ export class CityScene {
     const more = bodies.geometry.getAttribute('aMore') as InstancedBufferAttribute;
     const busiest = Math.max(1, ...state.requests.values());
     const t = this.#tokens;
+    const dusk = t.ground.startsWith('#1');
     const card = new Color(t.card);
-    const quiet = new Color(t.card).lerp(new Color(t.panel), 0.62);
+    const quiet = new Color(t.card).lerp(new Color(t.panel), dusk ? 0.72 : 0.62);
     const fog = new Color(t.fog);
     const color = new Color();
     data.plots.forEach((plot, i) => {
@@ -580,25 +592,47 @@ export class CityScene {
     if (!data) return;
     const plots = ids?.map((id) => data.plots[data.index.get(id) ?? -1]).filter((plot): plot is Plot => plot !== undefined) ?? [];
     const flat = this.#state?.flat ?? false;
-    let x = data.center.x;
-    let z = data.center.z;
-    let reach = data.radius * 0.98;
-    let high = 0;
-    if (plots.length > 0) {
-      const xs = plots.map((plot) => plot.x);
-      const zs = plots.map((plot) => plot.z);
-      x = (Math.min(...xs) + Math.max(...xs)) / 2;
-      z = (Math.min(...zs) + Math.max(...zs)) / 2;
-      high = Math.max(...plots.map((plot) => plot.height));
-      reach = Math.max(2.6 + high * 0.4, Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 + 1.4);
+    const shown = plots.length > 0 ? plots : data.plots.filter((plot) => plot.height > 0);
+    const angle = options.turn ?? (flat ? 0 : -0.62);
+    const polar = flat ? 0.02 : 0.95;
+    const toward = new Vector3(Math.sin(polar) * Math.sin(angle), Math.cos(polar), Math.sin(polar) * Math.cos(angle));
+    const right = new Vector3().crossVectors(new Vector3(0, 1, 0), toward).normalize();
+    const up = new Vector3().crossVectors(toward, right);
+    // The smallest distance at which every corner is inside the frame.
+    const corners: Vector3[] = [];
+    const room = plots.length === 1 ? 2.2 : 0.75;
+    for (const plot of shown) {
+      const top = flat ? 0.05 : plot.height + (plots.length > 0 ? 1.1 : 0.2);
+      for (const dx of [-room, room]) for (const dz of [-room, room]) corners.push(new Vector3(plot.x + dx, 0, plot.z + dz), new Vector3(plot.x + dx, top, plot.z + dz));
     }
-    const half = (this.#camera.fov * Math.PI) / 360;
-    const narrow = Math.min(1, this.#camera.aspect * 0.92);
-    const distance = ((reach * (options.margin ?? 1)) / Math.tan(half) / narrow) * (flat ? 1 : 0.86);
-    const angle = options.turn ?? -0.62;
-    const polar = flat ? 0.02 : 0.92;
-    const target = new Vector3(x, high * 0.22, z);
-    const position = new Vector3(x + Math.sin(polar) * Math.sin(angle) * distance, Math.cos(polar) * distance, z + Math.sin(polar) * Math.cos(angle) * distance);
+    const tanY = Math.tan((this.#camera.fov * Math.PI) / 360) * 0.94;
+    const tanX = tanY * this.#camera.aspect;
+    const target = new Vector3(data.center.x, 0, data.center.z);
+    let distance = 8;
+    for (let pass = 0; pass < 4; pass++) {
+      let left = Infinity;
+      let rightmost = -Infinity;
+      let low = Infinity;
+      let high = -Infinity;
+      for (const corner of corners) {
+        const p = corner.clone().sub(target);
+        const x = p.dot(right);
+        const y = p.dot(up);
+        left = Math.min(left, x);
+        rightmost = Math.max(rightmost, x);
+        low = Math.min(low, y);
+        high = Math.max(high, y);
+      }
+      target.addScaledVector(right, (left + rightmost) / 2).addScaledVector(up, (low + high) / 2);
+      distance = 6;
+      for (const corner of corners) {
+        const p = corner.clone().sub(target);
+        const depth = p.dot(toward);
+        distance = Math.max(distance, Math.abs(p.dot(right)) / tanX + depth, Math.abs(p.dot(up)) / tanY + depth);
+      }
+    }
+    distance *= options.margin ?? 1;
+    const position = target.clone().addScaledVector(toward, distance);
     const from = this.#camera.position.clone();
     const fromTarget = this.#controls.target.clone();
     const first = from.lengthSq() < 0.01;
@@ -719,7 +753,7 @@ export class CityScene {
       return { x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height, depth: point.z };
     };
     const taken: [number, number, number, number][] = [];
-    const fits = (x: number, y: number, text: string, big: boolean): boolean => {
+    const free = (x: number, y: number, text: string, big: boolean): boolean => {
       const w = text.length * (big ? 7.6 : 6.6) + 16;
       const h = big ? 22 : 20;
       const box: [number, number, number, number] = [x - w / 2, y - h, x + w / 2, y];
@@ -728,14 +762,25 @@ export class CityScene {
       taken.push(box);
       return true;
     };
-    const name = (plot: Plot): string => plot.path.slice(plot.path.lastIndexOf('/') + 1);
+    /** Important labels try a few places before they are given up. */
+    const spot = (x: number, y: number, text: string, big: boolean, keen: boolean): { x: number; y: number } | null => {
+      for (const [dx, dy] of keen ? [[0, 0], [0, -22], [0, 46], [-70, 0], [70, 0], [-70, 24], [70, 24], [0, -44]] as const : [[0, 0]] as const) if (free(x + dx, y + dy, text, big)) return { x: x + dx, y: y + dy };
+      return null;
+    };
+    const base = (plot: Plot): string => plot.path.slice(plot.path.lastIndexOf('/') + 1);
+    const twice = new Set<string>();
+    const names = new Set<string>();
+    for (const plot of data.plots) (names.has(base(plot).toLowerCase()) ? twice : names).add(base(plot).toLowerCase());
+    // Two files with one name are told apart by their folder.
+    const name = (plot: Plot): string => (plot.table ? `table ${plot.path}` : twice.has(base(plot).toLowerCase()) ? plot.path.split('/').slice(-2).join('/') : base(plot));
     const push = (plot: Plot, kind: Label['kind'], note: string | null): void => {
       const i = data.index.get(plot.id)!;
       const burning = state.burning.has(plot.id);
       const at = project(plot.x, this.#height[i]! + (burning ? 1.6 * this.#fire[i]! : 0.12), plot.z);
       const text = name(plot);
-      if (!at || !fits(at.x, at.y, note ? `${text}  ${note}` : text, burning)) return;
-      labels.push({ id: plot.id, kind, text, note, x: Math.round(at.x), y: Math.round(at.y), burning, selected: state.selected === plot.id, unknown: plot.unknown });
+      const put = at && spot(at.x, at.y, note ? `${text}  ${note}` : text, burning, kind === 'step' || burning);
+      if (!put) return;
+      labels.push({ id: plot.id, kind, text, note, x: Math.round(put.x), y: Math.round(put.y), burning, selected: state.selected === plot.id, unknown: plot.unknown });
     };
     const done = new Set<string>();
     const add = (id: string | null, kind: Label['kind'] = 'building', note: string | null = null): void => {
@@ -753,7 +798,7 @@ export class CityScene {
     if (state.focus === null && perUnit < 46) {
       for (const district of [...data.districts].sort((a, b) => b.count - a.count)) {
         const at = project(district.x, 0, district.top - 0.15);
-        if (at && fits(at.x, at.y, district.name, true)) labels.push({ id: `district:${district.name}`, kind: 'district', text: district.name, note: String(district.count), x: Math.round(at.x), y: Math.round(at.y), burning: false, selected: false, unknown: false });
+        if (at && free(at.x, at.y, district.name, true)) labels.push({ id: `district:${district.name}`, kind: 'district', text: district.name, note: String(district.count), x: Math.round(at.x), y: Math.round(at.y), burning: false, selected: false, unknown: false });
       }
     }
     const open = state.focus === null ? perUnit >= 34 : true;
