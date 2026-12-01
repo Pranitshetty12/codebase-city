@@ -46,7 +46,7 @@ describe.skipIf(!ready)('the hero incident, end to end', () => {
     const { hashes, findings } = await play('checkout-null-crash');
     expect(findings).toHaveLength(1);
     const { finding, replay } = findings[0]!;
-    expect(finding.label).toBe('CONFIRMED');
+    expect(finding.label, JSON.stringify(replay).slice(0, 2500)).toBe('CONFIRMED');
     expect(finding.causes.suspects[0]!.commit).toBe(hashes[3]);
     const { confirmation } = replay.attempts.at(-1)!;
     expect(confirmation.suspect.failed).toEqual([true, true, true, true, true]);
