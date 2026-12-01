@@ -1,0 +1,39 @@
+{
+  "name": "@codecity/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "check-colors": "node scripts/check-colors.mjs",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.2.0",
+    "@fontsource/barlow-semi-condensed": "^5.2.0",
+    "@fontsource/red-hat-mono": "^5.2.0",
+    "motion": "14.14.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.3",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@codecity/analyzer": "workspace:*",
+    "@codecity/api": "workspace:*",
+    "@codecity/collector": "workspace:*",
+    "@codecity/correlator": "workspace:*",
+    "@codecity/replayer": "workspace:*",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.0"
+  }
+}
