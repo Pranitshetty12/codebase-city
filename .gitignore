@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.codecity/
+*.tsbuildinfo
+coverage/
+test-results/
+packages/web/screens/
+playwright-report/
+.env
+.env.*
+*.sqlite
+*.sqlite-*
+.DS_Store
+demo-shop/src/generated/
+.claude/
