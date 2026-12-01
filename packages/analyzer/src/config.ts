@@ -1,12 +1,18 @@
 import { pathProblem } from './paths.ts';
 
+export interface KeptFields {
+  request: string[];
+  response: string[];
+  query: string[];
+}
+
 export interface ReplayConfig {
   app: string;
   export: string;
   migrations: string | null;
   seed: string | null;
-  /** Body fields that may be stored, by route. Everything else in a body is dropped. */
-  keep: Record<string, { request: string[]; response: string[] }>;
+  /** Body fields and query values that may be stored, by route. Everything else is dropped. */
+  keep: Record<string, KeptFields>;
 }
 
 export interface CityConfig {
@@ -64,13 +70,13 @@ export function parseConfig(text: string | null): CityConfig {
   if (raw.replay !== undefined) {
     if (!isObject(raw.replay)) throw new ConfigError('replay must be an object');
     const { replay } = raw;
-    const keep = new Map<string, { request: string[]; response: string[] }>();
+    const keep = new Map<string, KeptFields>();
     if (replay.keep !== undefined) {
       if (!isObject(replay.keep)) throw new ConfigError('replay.keep must be an object');
       for (const [route, fields] of Object.entries(replay.keep)) {
         if (!/^(GET|POST|PUT|PATCH|DELETE) \/[\w/:.*-]*$/.test(route)) throw new ConfigError('replay.keep has a route that is not "METHOD /path"');
         if (!isObject(fields)) throw new ConfigError(`replay.keep ${route} must be an object`);
-        keep.set(route, { request: fieldList(fields.request, route), response: fieldList(fields.response, route) });
+        keep.set(route, { request: fieldList(fields.request, route), response: fieldList(fields.response, route), query: fieldList(fields.query, route) });
       }
     }
     if (replay.export !== undefined && (typeof replay.export !== 'string' || !/^[A-Za-z_$][\w$]*$/.test(replay.export))) throw new ConfigError('replay.export must be a name');
