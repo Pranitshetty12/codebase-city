@@ -52,7 +52,7 @@ describe.skipIf(!ready)('the hero incident, end to end', () => {
     expect(confirmation.suspect.failed).toEqual([true, true, true, true, true]);
     expect(confirmation.parent.failed).toEqual([false, false, false, false, false]);
     expect([confirmation.suspect.control, confirmation.parent.control]).toEqual([true, true]);
-    expect(replay.test).toMatchObject({ onSuspect: 'failed', onParent: 'passed' });
+    expect(replay.test, JSON.stringify(replay.test)).toMatchObject({ onSuspect: 'failed', onParent: 'passed' });
     expect(finding.sentence).toContain('confirmed cause');
   });
 

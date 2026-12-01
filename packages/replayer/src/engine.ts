@@ -32,6 +32,8 @@ export interface FailingTest {
   /** What the test did on each version when it was really run. Null means it was not run. */
   onSuspect: 'failed' | 'passed' | null;
   onParent: 'failed' | 'passed' | null;
+  /** Why the test could not be run, when it could not. */
+  note: string | null;
 }
 
 export interface ReplayReport {
@@ -96,19 +98,24 @@ async function startVersion(repo: string, commit: string, prefix: string): Promi
   return { commit, sandbox, config, side: { commit, run } };
 }
 
-async function runTest(version: Version, file: string, code: string): Promise<'failed' | 'passed' | null> {
+interface TestRun {
+  state: 'failed' | 'passed' | null;
+  note: string | null;
+}
+
+async function runTest(version: Version, file: string, code: string): Promise<TestRun> {
   const database = await version.sandbox.newDatabase();
   try {
     const write = await version.sandbox.exec(['sh', '-c', 'mkdir -p "$(dirname "$1")" && cat > "$1"', 'sh', `/work/${file}`], { input: code });
-    if (write.code !== 0) return null;
-    const result = await version.sandbox.exec(['node', 'node_modules/vitest/vitest.mjs', 'run', file, '--reporter=json'], { env: { DATABASE_URL: database.url, CI: '1' }, seconds: 90 });
-    const start = result.stdout.indexOf('{');
-    if (start < 0) return null;
-    const report = JSON.parse(result.stdout.slice(start, result.stdout.lastIndexOf('}') + 1)) as { numTotalTests?: number; numPassedTests?: number; numFailedTests?: number };
-    if (report.numTotalTests !== 1) return null;
-    return report.numFailedTests === 1 ? 'failed' : report.numPassedTests === 1 ? 'passed' : null;
-  } catch {
-    return null;
+    if (write.code !== 0) return { state: null, note: 'The test file could not be written' };
+    const result = await version.sandbox.exec(['node', 'node_modules/vitest/vitest.mjs', 'run', file, '--reporter=json', '--outputFile=/tmp/codecity-test.json'], { env: { DATABASE_URL: database.url, CI: '1' }, seconds: 90 });
+    const output = await version.sandbox.exec(['cat', '/tmp/codecity-test.json']);
+    if (output.code !== 0) return { state: null, note: (result.stderr || result.stdout).trim().slice(-400) || 'The test run wrote no report' };
+    const report = JSON.parse(output.stdout) as { numTotalTests?: number; numPassedTests?: number; numFailedTests?: number };
+    if (report.numTotalTests !== 1) return { state: null, note: `The test run reported ${report.numTotalTests ?? 0} tests: ${(result.stderr || result.stdout).trim().slice(-300)}` };
+    return { state: report.numFailedTests === 1 ? 'failed' : report.numPassedTests === 1 ? 'passed' : null, note: null };
+  } catch (error) {
+    return { state: null, note: (error as Error).message.slice(0, 300) };
   } finally {
     await version.sandbox.dropDatabase(database.name);
   }
@@ -154,7 +161,8 @@ async function replaySuspect(repo: string, finding: Finding, commit: string, sub
       const folder = tests[0] ?? 'test';
       const file = `${folder}/codecity-${finding.id}.test.ts`;
       const code = failingTest(plan, { app: replay!.app, export: replay!.export, testFolder: folder, title: `${plan.route} answers` });
-      report.test = { file, code, onSuspect: await runTest(suspect, file, code), onParent: await runTest(parent, file, code) };
+      const [bad, good] = [await runTest(suspect, file, code), await runTest(parent, file, code)];
+      report.test = { file, code, onSuspect: bad.state, onParent: good.state, note: bad.note ?? good.note };
       return true;
     }
     return false;
