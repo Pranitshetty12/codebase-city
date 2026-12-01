@@ -114,7 +114,7 @@ function Explorer({ report }: { report: Report }) {
           {view === 'list' ? <ListView report={report} sizes={sizes} moment={moment} onPick={(id) => set({ building: id, view: null })} /> : (
             <>
               <CityStage ref={stage} report={report} theme={theme} moment={moment} focus={focus} flat={view === 'plan'} selected={selected} route={route} frame={frame} {...(sizes ? { sizes } : {})} playing={playing} time={time ?? report.from} speed={4} onTime={onTick} onPick={(id) => set({ building: id })} label={view === 'plan' ? 'A plan of the code from above.' : 'A model of the code.'} />
-              <div className="absolute bottom-3 left-3 max-md:hidden"><MiniMap data={cityData(report)} burning={moment.burning} stage={stage} /></div>
+              <div className="absolute bottom-3 left-3 max-lg:hidden"><MiniMap data={cityData(report)} burning={moment.burning} stage={stage} /></div>
               <div className="absolute right-3 top-3 grid gap-1">
                 <button type="button" className="btn !px-3" aria-label="Closer" onClick={() => stage.current?.scene()?.zoom(0.75)}>+</button>
                 <button type="button" className="btn !px-3" aria-label="Further" onClick={() => stage.current?.scene()?.zoom(1.33)}>−</button>
@@ -222,7 +222,7 @@ function ListView({ report, moment, sizes, onPick }: { report: Report; moment: R
   const heads = [['path', 'File'], ['state', 'State'], ['requests', 'Requests'], ['risk', 'Risk'], ['lines', 'Lines']] as const;
   return (
     <div className="flex h-full flex-col">
-      <label className="flex items-center gap-3 border-b border-line p-3 text-sm"><span className="text-ink2">Find</span><input className="field w-full max-w-sm" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="part of a path" /><span className="num ml-auto text-ink2">{plural(rows.length, 'row')}</span></label>
+      <label className="flex items-center gap-3 border-b border-line p-3 text-sm"><span className="text-ink2">Find</span><input className="field w-full max-w-sm" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="part of a path" /><span className="num ml-auto whitespace-nowrap text-ink2">{plural(rows.length, 'row')}</span></label>
       <div className="min-h-0 flex-1 overflow-auto" tabIndex={0} role="region" aria-label="Every building as a list">
         <table className="num w-full min-w-[38rem] text-sm">
           <thead className="sticky top-0 bg-ground"><tr>{heads.map(([key, name]) => <th key={key} aria-sort={sort === key ? (key === 'path' ? 'ascending' : 'descending') : 'none'} className="border-b border-line p-0 text-left font-medium"><button type="button" className={`border-0 bg-transparent px-3 py-2 ${sort === key ? 'font-semibold underline' : 'text-ink2'}`} onClick={() => setSort(key)}>{name}</button></th>)}</tr></thead>
