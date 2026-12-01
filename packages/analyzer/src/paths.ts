@@ -2,7 +2,7 @@
 export function pathProblem(path: string): string | null {
   if (path.length === 0 || path.length > 400) return 'the path is empty or too long';
   if (path.includes('\0') || path.includes('\\')) return 'the path has characters that are not allowed';
-  if (/[\u0000-\u001f\u007f‪-‮⁦-⁩]/.test(path)) return 'the path has control characters';
+  if (/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(path)) return 'the path has control characters';
   if (path.startsWith('/') || /^[A-Za-z]:/.test(path)) return 'the path is absolute';
   if (path.split('/').some((part) => part === '..' || part === '.' || part === '')) return 'the path leaves its folder';
   if (path.split('/').some((part) => part.toLowerCase() === '.git')) return 'the path points into git data';
