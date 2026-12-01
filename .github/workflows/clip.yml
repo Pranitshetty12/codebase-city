@@ -1,0 +1,25 @@
+name: Clip
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @codecity/web build
+      - run: pnpm --filter @codecity/web exec playwright install --with-deps chromium
+      - run: |
+          node --no-warnings packages/api/src/server.ts &
+          sleep 4
+          cd packages/web && node e2e/clip.mjs clip.webp
+      - uses: actions/upload-artifact@v7
+        with: { name: clip, path: packages/web/clip.webp, retention-days: 5 }
