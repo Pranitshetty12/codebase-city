@@ -1,0 +1,43 @@
+name: Record
+on:
+  workflow_dispatch:
+    inputs:
+      scale: { description: 'Length of each phase', default: '1' }
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: shop, POSTGRES_PASSWORD: shop, POSTGRES_DB: shop }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U shop" --health-interval 2s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://shop:shop@127.0.0.1:5432/shop
+      SCALE: ${{ inputs.scale }}
+      REPLAY: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - working-directory: demo-shop
+        run: |
+          npm ci --ignore-scripts && npx prisma generate
+          psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -f prisma/migrations/0001_init/migration.sql
+          psql "$DATABASE_URL" -q -v ON_ERROR_STOP=1 -f prisma/seed.sql
+          npx vitest run --coverage --coverage.provider=v8 --coverage.reporter=json --coverage.include='src/**'
+      - run: docker pull -q node:24-slim && docker pull -q postgres:17-alpine
+      - run: node --no-warnings scripts/record.mjs all
+      - run: node --no-warnings scripts/report.mjs .codecity/recordings out
+      - uses: actions/upload-artifact@v7
+        with: { name: reports, path: out, retention-days: 5 }
+      - name: Nothing is left running
+        if: always()
+        run: test -z "$(docker ps -aq --filter label=codecity.run)"
