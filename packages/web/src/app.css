@@ -39,7 +39,7 @@
 }
 
 @layer components {
-  .page { max-width: 84rem; margin-inline: auto; padding: 0 clamp(1rem, 3vw, 2.5rem) 5rem; }
+  .page { max-width: 96rem; margin-inline: auto; padding: 0 clamp(1rem, 3vw, 2.5rem) 5rem; }
   .btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--line); background: var(--raised); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; text-decoration: none; color: var(--ink); }
   .btn:hover:not(:disabled) { border-color: var(--ink3); text-decoration: none; }
   .btn.main { background: var(--ink); border-color: var(--ink); color: var(--ground); }

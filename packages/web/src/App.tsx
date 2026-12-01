@@ -61,7 +61,7 @@ export function App() {
     <ThemeContext value={theme}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 btn">Skip to content</a>
       <header className="sticky top-0 z-30 border-b border-line bg-ground">
-        <div className="mx-auto flex max-w-[84rem] flex-wrap items-center gap-x-6 gap-y-2 px-[clamp(1rem,3vw,2.5rem)] py-2">
+        <div className="mx-auto flex max-w-[96rem] flex-wrap items-center gap-x-6 gap-y-2 px-[clamp(1rem,3vw,2.5rem)] py-2">
           <Link to="/" className="flex items-center gap-2 text-base font-semibold text-ink no-underline">
             <svg width="24" height="22" viewBox="0 0 28 24" aria-hidden="true"><path d="M1 23h26M3 23V11h6v12M10 23V2h8v21M19 23V14h6v9" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12.5 7h3M12.5 12h3M12.5 17h3" stroke="var(--window)" strokeWidth="2" /></svg>
             Codebase City
@@ -69,7 +69,7 @@ export function App() {
           {list.length > 0 && (
             <label className="flex min-w-0 items-center gap-2 text-sm max-sm:order-3 max-sm:w-full">
               <span className="text-ink2">Incident</span>
-              <select className="field min-w-0 max-w-full flex-1 sm:w-80" value={id ?? ''} onChange={(event) => void navigate(`/i/${event.target.value}${section === '/finding' ? '' : section}`)}>
+              <select className="field min-w-0 max-w-full flex-1 sm:w-[26rem]" value={id ?? ''} onChange={(event) => void navigate(`/i/${event.target.value}${section === '/finding' ? '' : section}`)}>
                 {list.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
                 {reports.state === 'ready' && reports.data.live && <option value="live">Live: spans received here</option>}
               </select>
@@ -81,7 +81,7 @@ export function App() {
           </div>
         </div>
         {id && (
-          <nav aria-label="Sections" className="scroll-x mx-auto flex max-w-[84rem] gap-5 px-[clamp(1rem,3vw,2.5rem)]">
+          <nav aria-label="Sections" className="scroll-x mx-auto flex max-w-[96rem] gap-5 px-[clamp(1rem,3vw,2.5rem)]">
             {SECTIONS.map(([path, name]) => (
               <NavLink key={path} to={`/i/${id}${path}`} end className={({ isActive }) => `whitespace-nowrap border-b-2 py-1.5 text-sm font-medium no-underline ${isActive || (path === '' && section === '/finding') ? 'border-ink text-ink' : 'border-transparent text-ink2 hover:text-ink'}`}>{name}</NavLink>
             ))}
