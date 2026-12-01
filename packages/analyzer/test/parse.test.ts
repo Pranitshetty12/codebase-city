@@ -16,7 +16,11 @@ class Box { get size() { return 1; } open() {} }
   });
 
   it('names a wrapped arrow after its variable', () => {
-    expect(parseFile('a.ts', 'export const run = traced("x", () => 1);').functions.map((item) => item.name)).toEqual(['run']);
+    expect(parseFile('a.ts', 'export const run = traced("x", () => 1);\nconst View = React.memo(() => 1);').functions.map((item) => item.name)).toEqual(['run', 'View']);
+  });
+
+  it('does not take a callback for a function of its own', () => {
+    expect(parseFile('a.ts', 'const total = sum(list.map((item) => item.n));\nconst names = list.map((item) => item.name);').functions).toEqual([]);
   });
 
   it('finds Fastify routes and is sure only when the receiver is known', () => {
