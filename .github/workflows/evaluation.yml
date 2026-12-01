@@ -1,0 +1,48 @@
+name: Evaluation
+on:
+  workflow_dispatch:
+    inputs:
+      set: { description: 'dev or held-out', default: dev, type: choice, options: [dev, held-out] }
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix: { shard: ['1/4', '2/4', '3/4', '4/4'] }
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: shop, POSTGRES_PASSWORD: shop, POSTGRES_DB: shop }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U shop" --health-interval 2s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://shop:shop@127.0.0.1:5432/shop
+      SHARD: ${{ matrix.shard }}
+      SET: ${{ inputs.set }}
+      REPLAY: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: npm ci --ignore-scripts && npx prisma generate
+        working-directory: demo-shop
+      - run: docker pull -q node:24-slim && docker pull -q postgres:17-alpine
+      - run: node --no-warnings scripts/record.mjs all .codecity/eval "$SET"
+      - run: node --no-warnings evaluation/run.mjs "$SET" .codecity/eval out
+      - run: node --no-warnings evaluation/truth/truth.mjs "$SET" out
+      - id: name
+        run: echo "n=${SHARD%/*}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: '${{ inputs.set }}-${{ steps.name.outputs.n }}', path: out, retention-days: 10 }
+      - name: Nothing is left running
+        if: always()
+        run: test -z "$(docker ps -aq --filter label=codecity.run)"
