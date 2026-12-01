@@ -40,3 +40,20 @@ gh workflow run evaluation.yml -f set=dev        # or held-out
 node evaluation/backtest/run.mjs evaluation/results/backtest.json name=path ...
 node evaluation/tables.mjs
 ```
+
+## What happened on the held-out set
+
+It was run once, with the engine at tag `engine-freeze`. Nothing in the engine was changed after it.
+
+- **Two faults were missed**, h01 and h08. Both had fewer than 20 earlier requests on their route and fewer than 10
+  failures. With so little before, the engine has no baseline and asks for 10 failures before it speaks
+  (`FIRE.minBaseline` in `correlator/src/fires.ts`). A looser rule would have found both. It was not loosened,
+  because that would be tuning on held-out data. A local recording made afterwards, only to understand the misses,
+  showed the cause and the commit were readable in the traces.
+- **One claim was missed by the short truth run**, h04: 2 failures in 12 seconds where 3 are needed. As the rules
+  say, it was run again with 40 seconds of load before it was judged, and it is a fault on the commit the engine had
+  confirmed. The first answer is kept in `evaluation/results/first-truth`. The same happened to d12.
+- **The error count list does well** on this set. When one file throws all the errors, counting errors finds the
+  commit. It cannot confirm, and it names the true file first much less often.
+- **h07** only shortened a deadline. The replay confirmed the right commit even though the slow function was
+  elsewhere.
