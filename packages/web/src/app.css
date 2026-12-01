@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-ink3: var(--ink3);
+  --color-card: var(--card);
+  --color-window: var(--window);
+  --color-fire: var(--fire);
+  --color-plan: var(--plan);
+  --color-fog: var(--fog);
+  --font-sans: 'Barlow', 'Segoe UI', sans-serif;
+  --font-narrow: 'Barlow Semi Condensed', 'Barlow', sans-serif;
+  --font-mono: 'Red Hat Mono', ui-monospace, monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.3125rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+}
+
+@layer base {
+  html { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 16px; scroll-padding-top: 5rem; }
+  body { margin: 0; min-height: 100dvh; font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.2; font-weight: 600; }
+  a { color: var(--plan); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: default; }
+  code, pre { font-family: var(--font-mono); font-size: 0.86em; }
+  :focus-visible { outline: 2px solid var(--plan); outline-offset: 2px; }
+  ::selection { background: color-mix(in oklab, var(--plan) 40%, transparent); }
+  table { border-collapse: collapse; }
+}
+
+@layer components {
+  .page { max-width: 84rem; margin-inline: auto; padding: 0 clamp(1rem, 3vw, 2.5rem) 5rem; }
+  .btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--line); background: var(--raised); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; text-decoration: none; color: var(--ink); }
+  .btn:hover:not(:disabled) { border-color: var(--ink3); text-decoration: none; }
+  .btn.main { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+  .btn.main:hover { background: var(--ink2); }
+  .btn[aria-pressed='true'], .btn[aria-current='true'] { border-color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+  .segment { display: inline-flex; border: 1px solid var(--line); background: var(--panel); }
+  .segment button { min-height: 2.5rem; padding: 0 0.9rem; font-size: var(--text-sm); font-weight: 500; color: var(--ink2); border: 0; background: none; }
+  .segment button + button { border-left: 1px solid var(--line); }
+  .segment button[aria-pressed='true'] { background: var(--ink); color: var(--ground); }
+  .field { min-height: 2.5rem; padding: 0 0.8rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-size: var(--text-sm); }
+  .sheet { background: var(--panel); border: 1px solid var(--line); }
+  .kicker { font-size: var(--text-sm); color: var(--ink2); font-weight: 500; }
+  .tag { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: var(--text-sm); }
+  .stage { position: relative; overflow: hidden; background: var(--ground); width: 100%; height: 100%; }
+  .stage canvas { cursor: grab; }
+  .stage canvas:active { cursor: grabbing; }
+  .tip { position: absolute; z-index: 5; max-width: 15.5rem; display: grid; gap: 0.1rem; padding: 0.6rem 0.75rem; background: var(--raised); border: 1px solid var(--line); font-size: var(--text-xs); line-height: 1.4; pointer-events: none; overflow-wrap: anywhere; }
+  .city-label { position: absolute; left: 0; top: 0; display: flex; gap: 0.4rem; align-items: baseline; font-family: var(--font-narrow); font-size: 0.8125rem; line-height: 1; padding: 0.22rem 0.4rem; white-space: nowrap; color: var(--ink); background: color-mix(in oklab, var(--ground) 82%, transparent); will-change: transform; }
+  .city-label i { font-style: normal; color: var(--ink2); }
+  .city-label i:empty { display: none; }
+  .city-label.district { font-weight: 600; font-size: 0.875rem; background: none; text-shadow: 0 0 4px var(--ground), 0 0 4px var(--ground), 0 0 2px var(--ground); }
+  .city-label.burning { font-weight: 600; background: var(--raised); border: 1px solid var(--fire); }
+  .city-label.selected { border: 1px solid var(--plan); background: var(--raised); }
+  .city-label.step i { order: -1; color: var(--ground); background: var(--plan); min-width: 1.1rem; text-align: center; padding: 0.1rem 0.2rem; font-weight: 600; }
+  .city-label.unknown span { text-decoration: underline dotted; }
+  .hatch { background-image: repeating-linear-gradient(45deg, var(--fog) 0 2px, transparent 2px 6px); }
+  .scroll-x { overflow-x: auto; }
+  .num { font-variant-numeric: tabular-nums; }
+  .row-link:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
+  .code-line { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); }
+  .code-line > :first-child { color: var(--ink3); text-align: right; padding-right: 1rem; user-select: none; }
+  .code-line > :last-child { white-space: pre; }
+  .code-line.marked { background: color-mix(in oklab, var(--plan) 20%, transparent); box-shadow: inset 3px 0 0 var(--plan); }
+  .kw { font-weight: 700; }
+  .cm { color: var(--ink3); font-style: italic; }
+  .st { color: var(--ink2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
