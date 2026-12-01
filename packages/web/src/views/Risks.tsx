@@ -50,7 +50,7 @@ function View({ report }: { report: Report }) {
               <span className="num text-ink2">{i + 1}</span>
               <span className="min-w-0"><span className="font-semibold">{fileName(risk.id)}</span> <span className="text-sm text-ink2 [overflow-wrap:anywhere]">{folder(risk.id)}</span></span>
               <span className="text-sm text-ink2 max-sm:col-span-2 max-sm:col-start-2 max-sm:row-start-2">{risk.why}</span>
-              <span className="num text-right"><span className="text-lg font-semibold">{risk.score}</span><br /><span className="text-xs text-ink2">could be {risk.range[0]} to {risk.range[1]}</span></span>
+              <span className="num text-right"><span className="text-lg font-semibold">{risk.score}</span><br /><span className="text-xs text-ink2">{risk.range[0] === risk.range[1] ? 'all parts measured' : `could be ${risk.range[0]} to ${risk.range[1]}`}</span></span>
             </button>
             {open === risk.id && (
               <div className="grid gap-5 pb-6 sm:pl-[2.8rem]">

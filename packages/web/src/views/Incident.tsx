@@ -179,7 +179,7 @@ function Trace({ report, finding }: { report: Report; finding: FindingReport }) 
   const first = example.spans.filter((span) => span.exception).at(-1) ?? example.spans[0];
   const frame = finding.cause.frames[0];
   const [open, setOpen] = useState<{ building: string; line: number | null } | null>(frame ? { building: frame.building, line: frame.line } : first?.building ? { building: first.building, line: first.line } : null);
-  const code = open ? report.code[open.building] : undefined;
+  const code = open ? (finding.code?.[open.building] ?? report.code[open.building]) : undefined;
   const body = useMemo(() => (example.body ? JSON.stringify(JSON.parse(example.body), (_key, value: unknown) => (typeof value === 'object' && value !== null && '$removed' in value ? `(${String((value as { $removed: unknown }).$removed)}, not stored)` : value), 1) : null), [example.body]);
   return (
     <section id="trace" className="grid gap-4">
@@ -190,7 +190,7 @@ function Trace({ report, finding }: { report: Report; finding: FindingReport }) 
         <div className="sheet min-w-0 self-start">
           <h3 className="flex flex-wrap justify-between gap-2 border-b border-line px-4 py-2 text-sm font-medium"><code className="[overflow-wrap:anywhere]">{open?.building ?? 'Pick a step'}</code>{open && <Link to={`/i/${report.id}/city?building=${encodeURIComponent(open.building)}`}>Show in the city</Link>}</h3>
           {code !== undefined && open ? <Code text={code} mark={open.line ? [open.line] : []} height="30rem" label={`Code of ${open.building}`} /> : <p className="p-4 text-sm text-ink2">{open ? `${fileName(open.building)} has no code to show. Tables and unread files do not.` : 'Pick a step on the left to see its code.'}</p>}
-          {code !== undefined && <p className="border-t border-line px-4 py-2 text-xs text-ink2">Shown as of the newest version in the recording, {short(report.commit)}. The marked line is where the span or the error says it was.</p>}
+          {code !== undefined && <p className="border-t border-line px-4 py-2 text-xs text-ink2">Shown as it was when the request failed{finding.revision ? `, in ${short(finding.revision)}` : ''}. The marked line is where the span or the error says it was.</p>}
         </div>
       </div>
     </section>
