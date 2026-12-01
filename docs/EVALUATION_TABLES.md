@@ -6,15 +6,15 @@ The risk score beats random in 3 of 3 repositories, lines of code in 0 and a pla
 
 ## Development: is the true cause ranked first?
 
-19 incidents with a fault, as measured by the independent truth program. Counts with 95% intervals. The baselines see the same deploy.
+20 incidents with a fault, as measured by the independent truth program. Counts with 95% intervals. The baselines see the same deploy.
 
 | Method | Commit 1st | Commit in top 3 | Missed | File 1st | File in top 3 |
 | --- | --- | --- | --- | --- | --- |
-| Codebase City | 19 of 19 (83% to 100%) | 19 of 19 (83% to 100%) | 0 | 19 of 19 (83% to 100%) | 19 of 19 (83% to 100%) |
-| Newest commit | 4 of 19 (9% to 43%) | 15 of 19 (57% to 91%) | 4 | 4 of 19 (9% to 43%) | 15 of 19 (57% to 91%) |
-| Most changed file | 3 of 19 (6% to 38%) | 13 of 19 (46% to 85%) | 6 | 3 of 19 (6% to 38%) | 13 of 19 (46% to 85%) |
-| Top stack frame | 16 of 19 (62% to 94%) | 16 of 19 (62% to 94%) | 3 | 16 of 19 (62% to 94%) | 17 of 19 (69% to 97%) |
-| Error count list | 11 of 19 (36% to 77%) | 11 of 19 (36% to 77%) | 8 | 6 of 19 (15% to 54%) | 11 of 19 (36% to 77%) |
+| Codebase City | 20 of 20 (84% to 100%) | 20 of 20 (84% to 100%) | 0 | 20 of 20 (84% to 100%) | 20 of 20 (84% to 100%) |
+| Newest commit | 4 of 20 (8% to 42%) | 16 of 20 (58% to 92%) | 4 | 4 of 20 (8% to 42%) | 16 of 20 (58% to 92%) |
+| Most changed file | 3 of 20 (5% to 36%) | 13 of 20 (43% to 82%) | 7 | 3 of 20 (5% to 36%) | 13 of 20 (43% to 82%) |
+| Top stack frame | 16 of 20 (58% to 92%) | 16 of 20 (58% to 92%) | 4 | 16 of 20 (58% to 92%) | 17 of 20 (64% to 95%) |
+| Error count list | 11 of 20 (34% to 74%) | 11 of 20 (34% to 74%) | 9 | 6 of 20 (15% to 52%) | 11 of 20 (34% to 74%) |
 
 ## Development: what was confirmed?
 
@@ -22,8 +22,8 @@ An incident counts once. A false confirmation is a CONFIRMED label on a commit t
 
 | Incidents | Confirmed, right commit | False confirmations | Likely | Unstable | Unknown | No finding |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19 with a fault | 19 of 19 (83% to 100%) | 0 | 0 | 0 | 0 | 0 |
-| 13 without a fault | not possible | 1 | 0 | 0 | 0 | 12 |
+| 20 with a fault | 20 of 20 (84% to 100%) | 0 | 0 | 0 | 0 | 0 |
+| 12 without a fault | not possible | 0 | 0 | 0 | 0 | 12 |
 
 ## Development: tests and mapping
 
@@ -33,15 +33,8 @@ A generated test counts as good when it was really run, failed on the commit and
 | --- | --- |
 | Generated tests that fail on the commit and pass on its parent | 20 of 20 (84% to 100%) |
 | Spans that could not be mapped to code | 74,213 of 330,895 (22%) |
-| Truth and author agree on whether there is a fault | 30 of 32 (80% to 98%) |
-
-## Development: every incident that did not go as hoped
-
-Faults that were not confirmed, and findings where there was no fault.
-
-| Incident | Truth | Engine |
-| --- | --- | --- |
-| d12 | no fault | CONFIRMED: timeout\|GET /api/reports/stock\|src/server/services/reports.ts#stockReport |
+| Truth and author agree on whether there is a fault | 31 of 32 (84% to 99%) |
+| Claims the short truth run missed, settled by a longer one | 1: d12 is a fault |
 
 ## Cracks: does the risk score find the files that get fixed later?
 

@@ -74,6 +74,8 @@ for (const set of ['held-out', 'dev']) {
   const spans = all.reduce((sum, item) => sum + item.row.mapping.spans, 0);
   const lost = all.reduce((sum, item) => sum + item.row.mapping.unmapped, 0);
   tables.push({ title: `${names[set]}: tests and mapping`, note: 'A generated test counts as good when it was really run, failed on the commit and passed on its parent.', columns: ['Measure', 'Result'], rows: [['Generated tests that fail on the commit and pass on its parent', share(tests.filter((finding) => finding.test.onSuspect === 'failed' && finding.test.onParent === 'passed').length, tests.length)], ['Spans that could not be mapped to code', `${lost.toLocaleString('en-GB')} of ${spans.toLocaleString('en-GB')} (${percent(lost / spans)})`], ['Truth and author agree on whether there is a fault', share(all.filter((item) => item.truth.fault === Number(item.row.id.slice(1)) <= (set === 'dev' ? 21 : 11)).length, all.length)]] });
+  const settled = all.filter((item) => (item.truth.seconds ?? 12) > 12);
+  if (settled.length > 0) tables.at(-1).rows.push(['Claims the short truth run missed, settled by a longer one', `${settled.length}: ${settled.map((item) => `${item.row.id} ${item.truth.fault ? 'is a fault' : 'is not a fault'}`).join(', ')}`]);
   if (set === 'held-out') {
     const cause = faulty.filter((item) => place(method['Codebase City'](item).commits, item.truth.commit) === 1).length;
     summary.push(`On ${all.length} held-out incidents, run once after the engine was frozen, the true commit was ranked first in ${share(cause, faulty.length)} of those with a fault, and confirmed by replay in ${share(right.length, faulty.length)}. There ${wrong.length === 1 ? 'was 1 false confirmation' : `were ${wrong.length} false confirmations`}.`);
