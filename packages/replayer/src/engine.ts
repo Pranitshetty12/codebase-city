@@ -14,7 +14,8 @@ import type { TarEntry } from './tar.ts';
 
 const MAX_SUSPECTS = 3;
 const MAX_FILE = 2_000_000;
-const PRISMA_ENV = { PRISMA_HIDE_UPDATE_MESSAGE: '1', CHECKPOINT_DISABLE: '1', DATABASE_URL: 'postgresql://none' };
+// Generating a client needs no engine. Naming one stops Prisma from trying to download it.
+const PRISMA_ENV = { PRISMA_HIDE_UPDATE_MESSAGE: '1', CHECKPOINT_DISABLE: '1', DATABASE_URL: 'postgresql://localhost/none', PRISMA_SCHEMA_ENGINE_BINARY: '/bin/true' };
 
 export interface ReplayAttempt {
   commit: string;
