@@ -1,0 +1,1 @@
+{"id":"d16","fault":true,"position":1,"commit":"dd254405369ce51b722604a77909c46e74a049aa","files":["src/server/services/catalog.ts"],"counts":[{"n":0,"requests":277,"failed":{}},{"n":1,"requests":277,"failed":{"GET /api/products":15}},{"n":2,"requests":277,"failed":{"GET /api/products":15}},{"n":3,"requests":277,"failed":{"GET /api/products":15}}]}

@@ -1,0 +1,1 @@
+{"id":"d02","fault":true,"position":4,"commit":"5f53a195cc469de6878049b5ff5a82068438d2be","files":["src/server/services/customers.ts"],"counts":[{"n":0,"requests":264,"failed":{}},{"n":1,"requests":264,"failed":{}},{"n":2,"requests":264,"failed":{}},{"n":3,"requests":264,"failed":{}},{"n":4,"requests":264,"failed":{"GET /api/customers/:id":10}}]}
