@@ -92,7 +92,7 @@ function Explorer({ report }: { report: Report }) {
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="grid gap-0.5">
           <h1 className="text-lg">{step ? `On ${day(step.date)}, after "${step.subject}", there were ${plural(sizes?.size ?? 0, 'file')}` : burning.length > 0 ? `${burning.map(fileName).join(' and ')} ${burning.length === 1 ? 'is' : 'are'} burning${time === null ? ' in this recording' : ` at ${clockSeconds(time)}`}` : time === null ? `No fire in this recording of ${plural(moment.total, 'request')}` : `No fire at ${clockSeconds(time)}`}</h1>
-          <p className="text-sm text-ink2">{step ? `Commit ${short(step.hash)} by ${step.author}. Traffic is not shown: it was recorded on the newest versions only.` : `${all && kinds.size === 0 ? plural(report.buildings.length, 'file') : plural(focus?.size ?? 0, 'building')} drawn in full. Buildings with no signal are dark, which is not proof that they work.`}</p>
+          <p className="text-sm text-ink2">{step ? `Commit ${short(step.hash)} by ${step.author}. Traffic is not shown: it was recorded on the newest versions only.` : `${all && kinds.size === 0 ? plural(report.buildings.length, 'file') : plural(focus?.size ?? 0, 'building')} drawn in full. Dark means no signal, which is not proof that it works.`}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="segment" role="group" aria-label="View">
@@ -114,7 +114,7 @@ function Explorer({ report }: { report: Report }) {
           {view === 'list' ? <ListView report={report} sizes={sizes} moment={moment} onPick={(id) => set({ building: id, view: null })} /> : (
             <>
               <CityStage ref={stage} report={report} theme={theme} moment={moment} focus={focus} flat={view === 'plan'} selected={selected} route={route} frame={frame} {...(sizes ? { sizes } : {})} playing={playing} time={time ?? report.from} speed={4} onTime={onTick} onPick={(id) => set({ building: id })} label={view === 'plan' ? 'A plan of the code from above.' : 'A model of the code.'} />
-              <div className="absolute bottom-3 right-3 max-md:hidden"><MiniMap data={cityData(report)} burning={moment.burning} stage={stage} /></div>
+              <div className="absolute bottom-3 left-3 max-md:hidden"><MiniMap data={cityData(report)} burning={moment.burning} stage={stage} /></div>
               <div className="absolute right-3 top-3 grid gap-1">
                 <button type="button" className="btn !px-3" aria-label="Closer" onClick={() => stage.current?.scene()?.zoom(0.75)}>+</button>
                 <button type="button" className="btn !px-3" aria-label="Further" onClick={() => stage.current?.scene()?.zoom(1.33)}>−</button>
@@ -174,7 +174,7 @@ function Building({ report, id, onClose }: { report: Report; id: string; onClose
         <dl className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
           <dt className="text-ink2">Traffic</dt>
           <dd className="num m-0">{traffic && traffic.requests > 0 ? `${plural(traffic.requests, 'request')}${traffic.failed > 0 ? `, ${traffic.failed} failed` : ''}. Seen directly in ${traffic.observed}, inferred in ${traffic.inferred}` : 'No signal. That is not proof that it works'}</dd>
-          {risk && <><dt className="text-ink2">Risk</dt><dd className="num m-0">{risk.score} of 100, could be {risk.range[0]} to {risk.range[1]}. {risk.why}</dd></>}
+          {risk && <><dt className="text-ink2">Risk</dt><dd className="num m-0">{risk.score} of 100{risk.range[0] === risk.range[1] ? '' : `, could be ${risk.range[0]} to ${risk.range[1]}`}. {risk.why}</dd></>}
         </dl>
       )}
       {building && building.functions.length > 0 && (
@@ -232,7 +232,7 @@ function ListView({ report, moment, sizes, onPick }: { report: Report; moment: R
                 <td className="px-3 py-1.5"><button type="button" className="border-0 bg-transparent p-0 text-left text-plan underline-offset-2 hover:underline [overflow-wrap:anywhere]" onClick={() => onPick(row.id)}>{row.path}</button></td>
                 <td className="px-3 py-1.5">{row.burning ? <span className="flex items-center gap-1.5"><FireMark size={14} />Burning</span> : row.unknown ? 'Unknown' : row.requests > 0 ? 'Active' : 'No signal'}</td>
                 <td className="px-3 py-1.5">{row.requests || ''}{row.failed > 0 ? ` (${row.failed} failed)` : ''}</td>
-                <td className="px-3 py-1.5">{row.risk ?? 'not scored'}</td>
+                <td className="px-3 py-1.5">{row.risk ?? (row.id.startsWith('table:') ? '' : 'not scored')}</td>
                 <td className="px-3 py-1.5">{row.lines || ''}</td>
               </tr>
             ))}
