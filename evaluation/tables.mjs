@@ -29,6 +29,7 @@ function place(list, wanted) {
 }
 
 const tables = [];
+const charts = [];
 const summary = [];
 const sets = { dev: load('dev'), 'held-out': load('held-out') };
 const names = { dev: 'Development', 'held-out': 'Held out' };
@@ -54,6 +55,14 @@ for (const set of ['held-out', 'dev']) {
     const file = faulty.map((item) => place(pick(item).files, item.truth.files));
     const at = (list, n) => list.filter((value) => value <= n).length;
     return [name, share(at(commit, 1), faulty.length), share(at(commit, 3), faulty.length), faulty.length - at(commit, 3), share(at(file, 1), faulty.length), share(at(file, 3), faulty.length)];
+  });
+  charts.push({
+    title: `${names[set]}: how often is the true commit ranked first?`, note: `${faulty.length} incidents with a fault. The line is the 95% interval.`, axis: 'share of incidents', from: 0, to: 1, percent: true,
+    groups: [{ name: '', rows: Object.entries(method).map(([name, pick]) => {
+      const k = faulty.filter((item) => place(pick(item).commits, item.truth.commit) === 1).length;
+      const [low, high] = wilson(k, faulty.length);
+      return { name, value: k / faulty.length, low, high, text: `${k} of ${faulty.length}`, own: name === 'Codebase City' };
+    }) }],
   });
   tables.push({ title: `${names[set]}: is the true cause ranked first?`, note: `${faulty.length} incidents with a fault, as measured by the independent truth program. Counts with 95% intervals. The baselines see the same deploy.`, columns: ['Method', 'Commit 1st', 'Commit in top 3', 'Missed', 'File 1st', 'File in top 3'], rows });
 
@@ -88,7 +97,11 @@ let cracksSentence = '';
 if (existsSync(join(root, 'evaluation/results/backtest.json'))) {
   const backtest = read('evaluation/results/backtest.json');
   const ok = backtest.filter((item) => !item.error);
-  const number = (value) => value.toFixed(2);
+  const number = (value) => (Math.abs(value) < 0.005 ? '0.00' : value.toFixed(2));
+  charts.push({
+    title: 'Does the risk score find files that get fixed later?', note: 'AUC on the last quarter of each history. 0.5 is guessing. The line is the 95% interval.', axis: 'AUC', from: 0.3, to: 1, percent: false,
+    groups: ok.map((item) => ({ name: item.name, rows: [['score', 'Risk score'], ['lines', 'Lines of code'], ['churn', 'Commit count'], ['random', 'Random']].map(([key, name]) => ({ name, value: item.auc[key].value, low: item.auc[key].interval[0], high: item.auc[key].interval[1], text: number(item.auc[key].value), own: key === 'score' })) })),
+  });
   tables.push({
     title: 'Cracks: does the risk score find the files that get fixed later?', note: 'The last quarter of each history is the future. AUC is the chance that a file that was fixed later ranks above one that was not: 0.5 is guessing. Coverage was not measured for these repositories, so that part is unknown. Every attempt is listed.',
     columns: ['Repository', 'Files, fixed later', 'Risk score', 'Commit count', 'Lines of code', 'Random', 'Score minus commit count', 'Score minus lines'],
@@ -124,6 +137,7 @@ const data = {
   generatedAt: new Date().toISOString(),
   headline: held ? summary[0].split(', run once')[0] + ': read the counts, then the limits.' : 'The held-out incidents have not been run yet.',
   summary,
+  charts,
   tables,
   limits: [
     'This is an author-made benchmark. The shop, its faults, its harmless commits and its load were written by the person who wrote the engine.',
